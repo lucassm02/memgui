@@ -469,9 +469,9 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
   const connectWithParams = async (
     params: Omit<Connection, "id">,
     options?: { skipHostKeyPrompt?: boolean }
-  ) => {
+  ): Promise<boolean> => {
+    const resolvedParams = applyCachedSshHostKeyFingerprint(params);
     try {
-      const resolvedParams = applyCachedSshHostKeyFingerprint(params);
       if (!ensureSshEncryption(resolvedParams.ssh)) {
         return false;
       }
