@@ -203,3 +203,9 @@ dist
 
 *.db
 
+# Tauri
+/src-tauri/target
+/src-tauri/gen/schemas
+
+# Windows download marks
+*:Zone.Identifier
