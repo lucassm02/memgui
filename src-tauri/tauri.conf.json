@@ -36,6 +36,9 @@
     "homepage": "https://github.com/lucassm02/memgui",
     "category": "DeveloperTool",
     "shortDescription": "GUI for managing Memcached",
+    "windows": {
+      "nsis": { "installerHooks": "./windows/installer-hooks.nsh" }
+    },
     "linux": {
       "deb": { "conflicts": ["memgui"], "replaces": ["memgui"] }
     }

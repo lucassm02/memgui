@@ -65,3 +65,19 @@ jobs:
           releaseDraft: true
           prerelease: ${{ contains(github.ref_name, '-') }}
           args: --config src-tauri/tauri.release.conf.json
+
+  # MemGUI 1.x only finds this version through these two files.
+  electron-update-files:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release download "$GITHUB_REF_NAME" --dir packages \
+            --pattern '*.exe' --pattern '*.deb' --pattern '*.AppImage'
+          .github/electron-update-files.sh "${GITHUB_REF_NAME#v}" packages
+          gh release upload "$GITHUB_REF_NAME" packages/latest.yml packages/latest-linux.yml
