@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { KeyData } from "@/ui/contexts";
 import { useDarkMode } from "@/ui/hooks/useDarkMode";
 import { useElectron } from "@/ui/hooks/useElectron";
+import { openTransferSocket } from "@/ui/services/transferSocket";
 import { toneButton } from "@/ui/utils/buttonTone";
 
 type ImportStatus =
@@ -120,19 +121,6 @@ const resolveDumpItems = (payload: unknown): KeyData[] | null => {
   }
 
   return results;
-};
-
-const resolveWsUrl = (path: string, connectionId: string) => {
-  const origin = window.location.origin;
-  const hasOrigin = origin && origin !== "null";
-  const host = window.location.host;
-  const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-  if (!hasOrigin && !host) {
-    return null;
-  }
-  const base = hasOrigin ? origin : `${protocol}://${host}`;
-  const wsBase = base.startsWith("http") ? base.replace(/^http/, "ws") : base;
-  return `${wsBase}${path}?connectionId=${encodeURIComponent(connectionId)}`;
 };
 
 const DumpImportModal = ({
@@ -361,14 +349,13 @@ const DumpImportModal = ({
     setBatchIndex(0);
     setBatchCount(0);
 
-    const wsUrl = resolveWsUrl("/ws/import", connectionId);
-    if (!wsUrl) {
+    const socket = openTransferSocket("import", connectionId);
+    if (!socket) {
       setStatus("error");
       statusRef.current = "error";
       setErrorMessage(t("dumpImport.error"));
       return;
     }
-    const socket = new WebSocket(wsUrl);
     socketRef.current = socket;
 
     socket.onopen = () => {

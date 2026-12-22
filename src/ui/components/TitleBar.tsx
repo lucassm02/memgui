@@ -40,16 +40,18 @@ const TitleBar = () => {
   return (
     <div
       className="w-full h-10 bg-[#121212] flex items-center justify-between px-4 text-white z-99"
+      data-tauri-drag-region
       style={{ WebkitAppRegion: "drag" }}
     >
       <div
         className="absolute left-1/2 transform -translate-x-1/2 text-sm font-semibold"
+        data-tauri-drag-region
         style={{ WebkitAppRegion: "drag" }}
       >
         MemGUI
       </div>
 
-      <div className="flex-1"></div>
+      <div className="flex-1 self-stretch" data-tauri-drag-region></div>
 
       <div className="flex space-x-2">
         <button

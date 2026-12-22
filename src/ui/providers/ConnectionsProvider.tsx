@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -678,6 +679,14 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const handleDisconnect = () => {
+    // Unlike the HTTP server, Rust does not close idle connections and SSH tunnels.
+    if (isTauri() && currentConnection.id) {
+      api
+        .delete("/connections", {
+          headers: { "X-Connection-ID": currentConnection.id }
+        })
+        .catch(() => undefined);
+    }
     clearConnectionId();
     activeConnectionIdRef.current = "";
     setIsConnected(false);

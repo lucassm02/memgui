@@ -1,10 +1,13 @@
+import { isTauri } from "@tauri-apps/api/core";
 import axios from "axios";
+import { tauriAdapter } from "./tauriAdapter";
 
 let connectionId = "";
 let storagePassword = "";
 
 const api = axios.create({
-  baseURL: "/api"
+  baseURL: "/api",
+  ...(isTauri() ? { adapter: tauriAdapter } : {})
 });
 
 api.interceptors.request.use((config) => {

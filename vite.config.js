@@ -14,7 +14,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    historyApiFallback: true
+    historyApiFallback: true,
+    watch: { ignored: ["**/src-tauri/**"] }
   },
   build: {
     outDir: "dist/public",

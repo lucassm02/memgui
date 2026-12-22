@@ -15,6 +15,7 @@ export default [
       "node_modules",
       "dist",
       "release",
+      "src-tauri",
       "public",
       "coverage",
       ".vscode",

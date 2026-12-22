@@ -5,6 +5,7 @@ import {
   CheckCircleIcon,
   ExclamationTriangleIcon
 } from "@heroicons/react/24/outline";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +14,7 @@ import { parseKeyQuery } from "@/api/utils/keyQuery";
 import { KeyData } from "@/ui/contexts";
 import { useDarkMode } from "@/ui/hooks/useDarkMode";
 import { useElectron } from "@/ui/hooks/useElectron";
+import { openTransferSocket } from "@/ui/services/transferSocket";
 import { toneButton } from "@/ui/utils/buttonTone";
 import { queryLanguage } from "@/ui/utils/queryLanguage";
 
@@ -105,19 +107,6 @@ const buildDumpFilename = (
   return `memgui-dump-${safeBase}-${stamp}.json`;
 };
 
-const resolveWsUrl = (path: string, connectionId: string) => {
-  const origin = window.location.origin;
-  const hasOrigin = origin && origin !== "null";
-  const host = window.location.host;
-  const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-  if (!hasOrigin && !host) {
-    return null;
-  }
-  const base = hasOrigin ? origin : `${protocol}://${host}`;
-  const wsBase = base.startsWith("http") ? base.replace(/^http/, "ws") : base;
-  return `${wsBase}${path}?connectionId=${encodeURIComponent(connectionId)}`;
-};
-
 const getQueryErrorMessage = (value: string) => {
   const trimmed = value.trim();
   if (!trimmed) {
@@ -164,6 +153,7 @@ const DumpExportModal = ({
   const startDumpInternalRef = useRef<() => void>(() => {});
 
   const supportsSavePicker =
+    !isTauri() &&
     typeof (
       window as unknown as { showSaveFilePicker?: () => Promise<unknown> }
     ).showSaveFilePicker === "function";
@@ -299,8 +289,8 @@ const DumpExportModal = ({
       setDownloadName("");
       startedAtRef.current = "";
 
-      const wsUrl = resolveWsUrl("/ws/dump", connectionId);
-      if (!wsUrl) {
+      const socket = openTransferSocket("dump", connectionId);
+      if (!socket) {
         startAfterPrefetchRef.current = false;
         setStatus("error");
         statusRef.current = "error";
@@ -308,7 +298,6 @@ const DumpExportModal = ({
         return;
       }
 
-      const socket = new WebSocket(wsUrl);
       socketRef.current = socket;
 
       socket.onopen = () => {
@@ -424,15 +413,14 @@ const DumpExportModal = ({
     startedAtRef.current = new Date().toISOString();
 
     const filters = buildDumpFilters();
-    const wsUrl = resolveWsUrl("/ws/dump", connectionId);
-    if (!wsUrl) {
+    const socket = openTransferSocket("dump", connectionId);
+    if (!socket) {
       setStatus("error");
       statusRef.current = "error";
       setErrorMessage(t("dump.error"));
       return;
     }
 
-    const socket = new WebSocket(wsUrl);
     socketRef.current = socket;
 
     socket.onopen = () => {
@@ -680,6 +668,24 @@ const DumpExportModal = ({
 
     setSaveMessage("");
     setErrorMessage("");
+
+    if (isTauri()) {
+      try {
+        setIsSaving(true);
+        const saved = await invoke<boolean>("dump_save", {
+          name: downloadName,
+          contents: payload
+        });
+        if (saved) {
+          setSaveMessage(t("dump.saved"));
+        }
+      } catch (_error) {
+        setErrorMessage(t("dump.saveError"));
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
 
     if (saveHandleRef.current) {
       try {
