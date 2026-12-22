@@ -235,7 +235,8 @@ async fn exports_and_imports() {
         assert_eq!(names, ["a", "b", "binary", "c"]);
         if !sasl {
             let left = selected[3].time_until_expiration;
-            assert!((forty_days - 5..=forty_days).contains(&left), "{left}");
+            // The clock of the server can be one second behind.
+            assert!((forty_days - 5..=forty_days + 1).contains(&left), "{left}");
         }
         assert_eq!(select("key != a").await.len(), 3);
         assert_eq!(select("value = 3").await[0].key, "c");
