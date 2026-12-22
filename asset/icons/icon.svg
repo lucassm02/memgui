@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>MemGUI</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#51a2ff"/>
+      <stop offset="1" stop-color="#1f5fd0"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#g)"/>
+  <path fill="#fff" fill-rule="evenodd" transform="translate(104.4 82) scale(.65)" d="M333 710A520 218 0 0 1 107 530V414A520 235 0 0 1 1147 414V530A520 218 0 0 1 921 710V769A520 206 0 0 0 1147 628V750A520 205 0 0 1 921 919V979A520 206 0 0 0 1147 840V942A520 210 0 0 1 810 1139V648L627 826 444 648V1139A520 210 0 0 1 107 942V840A520 206 0 0 0 333 979V919A520 205 0 0 1 107 750V628A520 206 0 0 0 333 769ZM333 405 627 633 921 405V541A423 155 0 0 0 1050 430A423 174 0 0 0 204 430A423 155 0 0 0 333 541Z"/>
+</svg>
