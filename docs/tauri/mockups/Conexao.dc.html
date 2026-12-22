@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MemGUI: nova conexão</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#7fb2ff}a:hover{color:#a9ccff}
+input,textarea,button{font:inherit}
+label{display:flex;flex-direction:column;gap:4px;color:#9aa4b2;min-width:0}
+input:not([type=checkbox]),textarea{box-sizing:border-box;width:100%;padding:7px 10px;border-radius:6px;border:1px solid #2d3441;background:#0e1116;color:#e6e9ef}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: #090b0f; color: #e6e9ef; font-family: Inter, system-ui, sans-serif; font-size: 13px">
+  <div style="width: 100%; max-width: 640px; background: #12161d; border: 1px solid #2d3441; border-radius: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #252b36">
+      <h1 style="margin: 0; font-size: 15px; font-weight: 600">Nova conexão</h1>
+      <a href="Main.dc.html" style="text-decoration: none; color: #9aa4b2">Esc ✕</a>
+    </div>
+    <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <label>Nome<input placeholder="Ex: Produção"></label>
+      <div style="display: flex; gap: 10px"><label style="flex: 3">Servidor<input placeholder="Ex: 192.168.1.1"></label><label style="flex: 1">Porta<input value="11211"></label></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; padding-top: 4px">
+        <label style="flex-direction: row; align-items: center; color: #e6e9ef; min-height: 32px"><input type="checkbox" checked="{{ auth }}" onChange="{{ toggleAuth }}">Autenticação SASL</label>
+        <label style="flex-direction: row; align-items: center; color: #e6e9ef; min-height: 32px"><input type="checkbox" checked="{{ ssh }}" onChange="{{ toggleSsh }}">Túnel SSH</label>
+      </div>
+      <sc-if value="{{ auth }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 10px"><label style="flex: 1">Usuário<input></label><label style="flex: 1">Senha<input type="password"></label></div>
+        <div style="color: #e3b341">Com autenticação, só as chaves criadas no MemGUI podem ser gerenciadas.</div>
+      </sc-if>
+      <sc-if value="{{ ssh }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; gap: 10px"><label style="flex: 3">Servidor SSH<input placeholder="Ex: servidor.exemplo.com"></label><label style="flex: 1">Porta SSH<input value="22"></label></div>
+        <div style="display: flex; gap: 10px"><label style="flex: 1">Usuário SSH<input></label><label style="flex: 1">Senha SSH (opcional)<input type="password"></label></div>
+        <label>Chave privada (opcional)<textarea rows="3" placeholder="Cole sua chave ou selecione um arquivo"></textarea></label>
+      </sc-if>
+      <label style="width: 180px">Timeout (segundos)<input value="300"></label>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid #252b36">
+      <button style="padding: 7px 14px; border-radius: 6px; border: 1px solid #2d3441; background: #161b23; color: #e6e9ef">Testar conexão</button>
+      <a href="Main.dc.html" style="margin-left: auto; padding: 7px 14px; color: #c3cad5; text-decoration: none">Cancelar</a>
+      <a href="Main.dc.html" style="padding: 7px 14px; border-radius: 6px; background: #2f6fd0; color: #ffffff; font-weight: 600; text-decoration: none">Conectar</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const auth = !!st.auth;
+const ssh = st.ssh === undefined ? true : st.ssh;
+return { auth: auth, ssh: ssh, toggleAuth: () => this.setState({ auth: !auth }), toggleSsh: () => this.setState({ ssh: !ssh }) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+# Migração para Tauri
+
+Base analisada: commit 295f6b3 (release 1.3.1), em 2026-12-21.
+
+## Decisões
+- Tauri, com o backend reescrito em Rust (sem sidecar Node).
+- Manter React na interface, com o redesign dos mockups.
+- Visual denso de ferramenta de dev, temas escuro e claro.
+
+## Situação
+- Feito (etapa 2): cliente Memcached em Rust (`src-tauri/src/memcached.rs`).
+- Feito (etapa 3, parcial): base Tauri e conexões (criar, testar, status, desconectar), com a
+  interface atual. A tela de estatísticas funciona, inclusive com SASL.
+- Feito (etapa 4): chaves (`keys.rs`) e linguagem de busca (`query.rs`). O gabarito em
+  `src-tauri/tests/fixtures/key_query.json` foi gerado com o parser TypeScript original.
+- Feito (etapa 5): armazenamento (`storage.rs`), túnel SSH (`ssh.rs`) e export/import
+  (`keys.rs`, `transferSocket.ts`). Todas as rotas do backend antigo têm equivalente em Rust.
+- Não testado: Windows, macOS e o app Electron com as mudanças da UI.
+- O Electron continua funcionando: `src/ui/services/api.ts` usa HTTP fora do Tauri e
+  `tauriAdapter.ts` dentro dele. Cada comando novo entra no `switch` do adaptador.
+- Aprovação: o design foi elogiado; confirmar se há ajustes antes de implementar a UI.
+- Próximo passo: etapa 6 (UI nova).
+- Rodar: `yarn tauri dev`. Testes: `cargo test` em `src-tauri/` (precisa de Docker).
+- Pouco disco na máquina: rodar `cargo clean` em `src-tauri/` ao terminar.
+
+## Ordem sugerida
+1. Testes que registram o comportamento atual (não vi testes no repositório).
+2. Cliente Memcached: texto, binário/SASL, stats, stats slabs, cachedump.
+3. Base Tauri e troca das chamadas HTTP (os WebSockets de export/import vão na etapa 5).
+4. Chaves (índice, listagem, contagem, CRUD) e linguagem de busca.
+5. Export/import, túnel SSH, armazenamento criptografado.
+6. UI nova.
+7. Updater, empacotamento e CI.
+
+## Mapa do código atual
+- Rotas: `src/api/routes/{connections,keys,storages}.ts`, sob `/api`.
+- WebSockets: `/ws/dump` e `/ws/import` (`src/api/ws/`).
+- Maior arquivo: `src/api/controllers/KeyController.ts` (cerca de 2 mil linhas).
+- Busca: `src/api/utils/keyQuery.ts`.
+- SSH: `src/api/utils/sshTunnel.ts`; fingerprint `SHA256:<base64>`.
+- Electron: `src/electron/main.cjs`.
+
+## Compatibilidade obrigatória
+- Banco: `database.db` (formato `@seald-io/nedb`) em `%APPDATA%\MemGUI`,
+  `~/Library/Application Support/MemGUI` ou `$XDG_CONFIG_HOME/MemGUI` (padrão `~/.config`).
+  `MEMGUI_DATA_DIR` tem prioridade.
+- Criptografia: scrypt com os parâmetros padrão do Node (N=16384, r=8, p=1), 64 bytes;
+  os 32 primeiros são a chave e o restante o verificador. AES-256-GCM, IV de 12 bytes,
+  `value`, `iv` e `tag` em base64; o texto cifrado é o JSON do valor.
+
+## Pontos de atenção
+- `memcached` 2.2.2 (npm) ignora usuário e senha. Testado contra Memcached 1.6.47 com `-S`:
+  a conexão nem abre no app atual (timeout); só `stats slabs`, feito à mão, autentica.
+- Com SASL (protocolo binário) não existe `cachedump`: a listagem depende do índice
+  `__MEM_INDEXES__`.
+- Sem SASL, o Tauri lista com `lru_crawler metadump` e não grava mais o índice no servidor.
+  Usa o modo `hash`; o modo `all` perdeu chaves recém-lidas em 34% das listagens medidas.
+  Servidores antigos caem para `all` e depois para `cachedump` (que atrasa cerca de 1 s).
+- A listagem é cortada em 500 mil chaves, sem aviso ao usuário: mostrar isso na UI nova.
+- Com SASL, o índice expira em 24 h se ninguém criar, abrir ou excluir uma chave pelo app; a
+  lista então fica vazia, embora as chaves existam. É o comportamento original, mantido.
+  Decidir se o índice deve durar mais.
+- Filtro e ordenação por `ttl` só funcionam sem SASL (o protocolo binário não informa).
+- Ao editar, o Tauri preserva as `flags` do valor se ele for texto. Valores binários aparecem
+  com caracteres trocados, e salvá-los corrompe o dado (já era assim): bloquear na UI nova.
+- A UI ainda valida a busca com `src/api/utils/keyQuery.ts`; não apagar antes da etapa 6.
+- `flush_all` do Memcached 1.6.47 às vezes (20 em 24 mil, medido sem o nosso cliente) deixa
+  viva uma chave lida naquele instante; repetir o comando limpa. "Limpar tudo" não repete.
+- Um `set` recusado por tamanho também apaga o valor antigo no servidor: avisar na UI.
+- O cliente Rust muda o comportamento atual em três pontos: credencial em servidor sem SASL
+  dá erro ao conectar; valores com `flags` de JSON não viram mais `[object Object]`; TTL
+  acima de 30 dias é convertido em data absoluta (ao criar ou editar, ia cru e a chave
+  expirava na hora). A importação atual já converte (`KeyController.ts:742`): ao migrar,
+  passar o TTL relativo, senão converte em dobro.
+- O cliente Rust não reconecta sozinho; `connections.rs` reabre a conexão no comando seguinte
+  a um erro ou após ficar ociosa. O comando que encontrou o erro falha.
+- O Tauri usa o mesmo `database.db` do Electron, nos dois sentidos (os gabaritos em
+  `src-tauri/tests/fixtures/storage_*.db` foram gravados pelo Electron). Não usar os dois apps
+  ao mesmo tempo: o Electron guarda o banco em memória e sobrescreve o que o outro gravou.
+- Linhas ilegíveis do banco são copiadas para `database.db.damaged` antes de sair do arquivo.
+- SSH: o cliente fala direto com o canal SSH, sem abrir porta local. Não aceita chave privada
+  com senha nem autenticação keyboard-interactive (o app atual também não). Algoritmos
+  antigos, como SHA-1 e AES-CBC, ficaram de fora: servidores muito antigos podem recusar.
+- Export/import em vez de canais do Tauri: a UI pede um lote de 50 por vez, então cancelar é
+  só parar de pedir. `transferSocket.ts` imita o WebSocket para os modais atuais; na UI nova,
+  chamar os comandos direto.
+- O export deixa de fora valores que não são texto e os conta como falha (o app atual os grava
+  corrompidos). O arquivo não guarda as `flags`, então importar as perde (já era assim).
+- Desconectar fecha a conexão e o túnel no Tauri. Trocar de conexão sem desconectar mantém a
+  anterior aberta até fechar o app.
+- Corrigido em `ConnectionsProvider.tsx`: a confirmação da fingerprint SSH quebrava ao conectar
+  (`resolvedParams` fora de escopo). Vale também para o Electron.
+- Identificador do app: `com.memgui.desktop` (o Tauri desaconselha terminar em `.app`, como o
+  `com.memgui.app` do Electron). Avaliar na etapa 7 a migração de quem já tem o app instalado.
+- Tauri não gera Snap direto como o electron-builder.
+- Paleta de comandos (Ctrl K) aparece nos mockups e é função nova: confirmar se entra.
+
+## Mockups
+Canvas: https://claude.ai/artifact/MoCxjFkP3nUNfJzXRQnu8k
+
+Os `.dc.html` em `mockups/` são o código-fonte do canvas: servem para copiar cores e
+medidas, mas não renderizam sozinhos no navegador. Os dados são de exemplo. As imagens
+`telas-*.png` são a referência visual (o modal "Nova chave" nelas ainda mostra
+"JSON válido" com o campo vazio; o fonte já está corrigido).
