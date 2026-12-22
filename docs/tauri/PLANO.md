@@ -15,11 +15,12 @@ Base analisada: commit 295f6b3 (release 1.3.1), em 2026-12-21.
   `src-tauri/tests/fixtures/key_query.json` foi gerado com o parser TypeScript original.
 - Feito (etapa 5): armazenamento (`storage.rs`), túnel SSH (`ssh.rs`) e export/import
   (`keys.rs`, `transferSocket.ts`). Todas as rotas do backend antigo têm equivalente em Rust.
-- Não testado: Windows, macOS e o app Electron com as mudanças da UI.
+- Feito (etapa 6): UI nova, comum ao Tauri e ao Electron. Testada nos dois, no Linux (WSL), com
+  servidor sem senha; SASL e SSH só no Tauri.
+- Não testado: Windows e macOS. Na UI nova: SSH pelo Electron e botão Copiar.
 - O Electron continua funcionando: `src/ui/services/api.ts` usa HTTP fora do Tauri e
   `tauriAdapter.ts` dentro dele. Cada comando novo entra no `switch` do adaptador.
-- Aprovação: o design foi elogiado; confirmar se há ajustes antes de implementar a UI.
-- Próximo passo: etapa 6 (UI nova).
+- Próximo passo: etapa 7 (updater, empacotamento e CI).
 - Rodar: `yarn tauri dev`. Testes: `cargo test` em `src-tauri/` (precisa de Docker).
 - Pouco disco na máquina: rodar `cargo clean` em `src-tauri/` ao terminar.
 
@@ -56,17 +57,17 @@ Base analisada: commit 295f6b3 (release 1.3.1), em 2026-12-21.
 - Sem SASL, o Tauri lista com `lru_crawler metadump` e não grava mais o índice no servidor.
   Usa o modo `hash`; o modo `all` perdeu chaves recém-lidas em 34% das listagens medidas.
   Servidores antigos caem para `all` e depois para `cachedump` (que atrasa cerca de 1 s).
-- A listagem é cortada em 500 mil chaves, sem aviso ao usuário: mostrar isso na UI nova.
+- A listagem é cortada em 500 mil chaves; a UI nova avisa.
 - Com SASL, o índice expira em 24 h se ninguém criar, abrir ou excluir uma chave pelo app; a
   lista então fica vazia, embora as chaves existam. É o comportamento original, mantido.
   Decidir se o índice deve durar mais.
 - Filtro e ordenação por `ttl` só funcionam sem SASL (o protocolo binário não informa).
 - Ao editar, o Tauri preserva as `flags` do valor se ele for texto. Valores binários aparecem
-  com caracteres trocados, e salvá-los corrompe o dado (já era assim): bloquear na UI nova.
-- A UI ainda valida a busca com `src/api/utils/keyQuery.ts`; não apagar antes da etapa 6.
+  com caracteres trocados, e salvá-los corrompe o dado: a UI nova bloqueia a edição.
+- A UI ainda valida a busca com `src/api/utils/keyQuery.ts`; não apagar junto com o backend Node.
 - `flush_all` do Memcached 1.6.47 às vezes (20 em 24 mil, medido sem o nosso cliente) deixa
   viva uma chave lida naquele instante; repetir o comando limpa. "Limpar tudo" não repete.
-- Um `set` recusado por tamanho também apaga o valor antigo no servidor: avisar na UI.
+- Um `set` recusado por tamanho também apaga o valor antigo no servidor: a UI avisa perto de 1 MB.
 - O cliente Rust muda o comportamento atual em três pontos: credencial em servidor sem SASL
   dá erro ao conectar; valores com `flags` de JSON não viram mais `[object Object]`; TTL
   acima de 30 dias é convertido em data absoluta (ao criar ou editar, ia cru e a chave
@@ -82,8 +83,8 @@ Base analisada: commit 295f6b3 (release 1.3.1), em 2026-12-21.
   com senha nem autenticação keyboard-interactive (o app atual também não). Algoritmos
   antigos, como SHA-1 e AES-CBC, ficaram de fora: servidores muito antigos podem recusar.
 - Export/import em vez de canais do Tauri: a UI pede um lote de 50 por vez, então cancelar é
-  só parar de pedir. `transferSocket.ts` imita o WebSocket para os modais atuais; na UI nova,
-  chamar os comandos direto.
+  só parar de pedir. `transferSocket.ts` imita o WebSocket para os modais; trocar por
+  chamadas diretas quando o Electron sair.
 - O export deixa de fora valores que não são texto e os conta como falha (o app atual os grava
   corrompidos). O arquivo não guarda as `flags`, então importar as perde (já era assim).
 - Desconectar fecha a conexão e o túnel no Tauri. Trocar de conexão sem desconectar mantém a
@@ -102,3 +103,13 @@ Os `.dc.html` em `mockups/` são o código-fonte do canvas: servem para copiar c
 medidas, mas não renderizam sozinhos no navegador. Os dados são de exemplo. As imagens
 `telas-*.png` são a referência visual (o modal "Nova chave" nelas ainda mostra
 "JSON válido" com o campo vazio; o fonte já está corrigido).
+
+## UI nova (etapa 6)
+- Cores e classes comuns em `src/ui/index.css`; todo diálogo usa `components/Modal.tsx`.
+- Incluído do mockup: busca rápida com Ctrl K (conexões, chaves e ações).
+- Fora do mockup: campos de prefixo, tamanho e TTL no export. A query cobre prefixo e TTL; filtrar
+  por tamanho exige mudar o backend.
+- Fontes embutidas (`@fontsource-variable`), porque a CSP bloqueia o Google Fonts;
+  `assetsInlineLimit: 0` no Vite pelo mesmo motivo.
+- `dragDropEnabled: false` no Tauri: sem isso, arrastar o dump para o modal não funciona.
+- Limite padrão da busca: 50 (era 10).

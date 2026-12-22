@@ -1,5 +1,5 @@
 import { ReactNode, useState } from "react";
-import { AlertType, Connection, ModalContext } from "../contexts";
+import { AlertAction, AlertType, Connection, ModalContext } from "../contexts";
 
 type Key = {
   key: string;
@@ -34,9 +34,10 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   const [alertModalOnCancel, setAlertModalOnCancel] = useState<
     (() => void | Promise<void>) | null
   >(null);
+  const [alertModalExtraAction, setAlertModalExtraAction] =
+    useState<AlertAction | null>(null);
   const [alertModalTitle, setAlertModalTitle] = useState<string | null>(null);
   const [loadingModalIsOpen, setLoadingModalIsOpen] = useState(false);
-  const [viewDataModalIsOpen, setViewDataModalIsOpen] = useState(false);
   const [connectionModalIsOpen, setConnectionModalIsOpen] = useState(false);
   const [setupGuideModalIsOpen, setSetupGuideModalIsOpen] = useState(false);
   const [queryGuideModalIsOpen, setQueryGuideModalIsOpen] = useState(false);
@@ -44,11 +45,6 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
     null
   );
   const [isEditingConnection, setIsEditingConnection] = useState(false);
-  const [itemToView, setItemToView] = useState<Key>({
-    key: "",
-    value: "",
-    size: 0
-  });
 
   const openEditModal = (itemToEdit: Key) => {
     setEditModalIsOpen(true);
@@ -114,6 +110,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
     setAlertModalOnConfirm(null);
     setAlertModalOnCancel(null);
     setAlertModalTitle(null);
+    setAlertModalExtraAction(null);
   };
 
   const dismissAlert = () => {
@@ -124,6 +121,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
     setAlertModalOnConfirm(null);
     setAlertModalOnCancel(null);
     setAlertModalTitle(null);
+    setAlertModalExtraAction(null);
   };
 
   const showConfirm = ({
@@ -133,7 +131,8 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
     type = "warning",
     title,
     confirmLabel,
-    cancelLabel
+    cancelLabel,
+    extraAction
   }: {
     message: string;
     onConfirm: () => void | Promise<void>;
@@ -142,6 +141,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
     title?: string;
     confirmLabel?: string;
     cancelLabel?: string;
+    extraAction?: AlertAction;
   }) => {
     setAlertModalIsOpen(true);
     setAlertModalMessage(message);
@@ -150,6 +150,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
     setAlertModalOnConfirm(() => onConfirm);
     setAlertModalOnCancel(() => onCancel ?? null);
     setAlertModalTitle(title ?? null);
+    setAlertModalExtraAction(extraAction ?? null);
     setAlertModalConfirmLabel(confirmLabel ?? null);
     setAlertModalCancelLabel(cancelLabel ?? null);
   };
@@ -160,16 +161,6 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
 
   const dismissLoading = () => {
     setLoadingModalIsOpen(false);
-  };
-
-  const openViewDataModal = (dataToShow: Key) => {
-    setViewDataModalIsOpen(true);
-    setItemToView(dataToShow);
-  };
-
-  const closeViewDataModal = () => {
-    setViewDataModalIsOpen(false);
-    setItemToView({ key: "", value: "", size: 0 });
   };
 
   return (
@@ -194,13 +185,10 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
         alertModalOnConfirm,
         alertModalOnCancel,
         alertModalTitle,
+        alertModalExtraAction,
         dismissLoading,
         loadingModalIsOpen,
         showLoading,
-        closeViewDataModal,
-        openViewDataModal,
-        viewDataModalIsOpen,
-        itemToView,
         closeConnectionModal,
         connectionModalIsOpen,
         openConnectionModal,

@@ -11,7 +11,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  if (connectionId) {
+  if (connectionId && !config.headers["X-Connection-ID"]) {
     config.headers["X-Connection-ID"] = connectionId;
   }
   if (storagePassword) {

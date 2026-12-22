@@ -29,7 +29,9 @@
   "header": {
     "back": "رجوع",
     "stats": "الإدارة",
-    "disconnect": "قطع الاتصال"
+    "disconnect": "قطع الاتصال",
+    "connected": "متصل",
+    "theme": "تبديل السمة"
   },
   "connectionHome": {
     "welcomeTitle": "مرحبًا بك في MemGUI",
@@ -42,7 +44,9 @@
   "connectionList": {
     "title": "الاتصالات",
     "empty": "لا توجد اتصالات",
-    "edit": "تعديل الاتصال"
+    "edit": "تعديل الاتصال",
+    "deleteTitle": "حذف الاتصال؟",
+    "deleteMessage": "إزالة \"{{name}}\" من الاتصالات المحفوظة؟"
   },
   "connectionModal": {
     "title": "اتصال جديد",
@@ -96,7 +100,8 @@
     "sshHostKeyMismatchTitle": "تم تغيير مفتاح مضيف SSH",
     "sshHostKeyMismatchMessage": "تم تغيير مفتاح مضيف SSH. المتوقع: {{expected}}. المستلم: {{fingerprint}}. هل تثق بالمفتاح الجديد؟",
     "sshHostKeyConfirm": "ثق",
-    "sshHostKeyCancel": "إلغاء"
+    "sshHostKeyCancel": "إلغاء",
+    "retry": "إعادة المحاولة"
   },
   "setupGuide": {
     "title": "دليل الإعداد",
@@ -176,7 +181,18 @@
       "confirm": "نعم، مسح الكل",
       "cancel": "إلغاء"
     },
-    "flushSuccess": "تم مسح جميع المفاتيح بنجاح."
+    "flushSuccess": "تم مسح جميع المفاتيح بنجاح.",
+    "on": "مفعّل",
+    "off": "معطّل",
+    "noExpiration": "بلا انتهاء",
+    "noResults": "لم يُرجع الاستعلام أي مفاتيح.",
+    "clearQuery": "مسح الاستعلام",
+    "edit": "تعديل",
+    "copy": "نسخ",
+    "deleteTitle": "حذف المفتاح؟",
+    "deleteMessage": "ستتم إزالة \"{{key}}\" من الخادم. لا يمكن التراجع عن ذلك.",
+    "binaryWarning": "قيمة ثنائية: تعديلها أو نسخها كنص سيتلفها.",
+    "truncated": "تتوقف القائمة عند {{limit}} مفتاح: قد ينقص بعضها."
   },
   "savedQueries": {
     "saveButton": "Save query",
@@ -322,7 +338,8 @@
     "items": "العناصر",
     "batch": "الدفعة",
     "cancel": "إلغاء",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "dropFile": "أفلت ملف التفريغ هنا أو اختر ملفًا"
   },
   "storageSecurity": {
     "sshInfo": "لاستخدام SSH، يحتاج MemGUI إلى حفظ بيانات الاعتماد محليًا. التشفير يحمي هذه البيانات.",
@@ -349,7 +366,9 @@
       "enabled": "تم تفعيل التشفير.",
       "disabled": "تم تعطيل التشفير.",
       "unlocked": "تم إلغاء قفل التخزين."
-    }
+    },
+    "localEncrypted": "البيانات المحلية مشفرة",
+    "localPlain": "البيانات المحلية غير مشفرة"
   },
   "loadingModal": {
     "loading": "جارٍ التحميل..."
@@ -400,5 +419,19 @@
     "editKey": "فشل تعديل المفتاح.",
     "deleteKey": "فشل حذف المفتاح.",
     "flushKeys": "فشل مسح المفاتيح."
+  },
+  "nav": {
+    "keys": "المفاتيح"
+  },
+  "palette": {
+    "placeholder": "انتقل إلى اتصال أو مفتاح أو إجراء",
+    "searchKeys": "البحث عن المفاتيح التي تحتوي على \"{{text}}\"",
+    "empty": "لم يتم العثور على شيء"
+  },
+  "keyModal": {
+    "format": "تنسيق",
+    "validJson": "JSON صالح",
+    "invalidJson": "JSON غير صالح",
+    "sizeWarning": "قريبة من 1 ميغابايت أو أكبر، وهو الحد الافتراضي للخادم. إذا رفض القيمة فستُحذف الحالية."
   }
 }

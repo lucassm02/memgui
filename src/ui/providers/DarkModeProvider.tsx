@@ -34,8 +34,11 @@ export const DarkModeProvider: React.FC<DarkModeProviderProps> = ({
     load();
   }, [storageVersion]);
 
-  function toggleDarkMode() {
+  useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
+
+  function toggleDarkMode() {
     setKey("DARK_MODE", !darkMode);
     setDarkMode(!darkMode);
   }

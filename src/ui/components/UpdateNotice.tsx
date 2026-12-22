@@ -4,9 +4,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 
-import { useDarkMode } from "../hooks/useDarkMode";
 import { useElectron } from "../hooks/useElectron";
-import { toneButton } from "../utils/buttonTone";
 
 type UpdatePayload = {
   version?: string;
@@ -24,7 +22,6 @@ type UpdateState = {
 };
 
 const UpdateNotice = () => {
-  const { darkMode } = useDarkMode();
   const { enabled, getInstance } = useElectron();
   const [updateState, setUpdateState] = useState<UpdateState | null>(null);
   const [isInstalling, setIsInstalling] = useState(false);
@@ -119,21 +116,11 @@ const UpdateNotice = () => {
   }, [updateState?.payload?.releaseDate]);
 
   const markdownComponents = useMemo<Components>(() => {
-    const linkClass = darkMode
-      ? "text-sky-300 hover:text-sky-200"
-      : "text-blue-600 hover:text-blue-500";
-    const inlineCodeClass = darkMode
-      ? "bg-white/10 text-gray-100"
-      : "bg-gray-200 text-gray-900";
-    const blockCodeClass = darkMode
-      ? "bg-gray-900/70 border-gray-700 text-gray-100"
-      : "bg-white border-gray-200 text-gray-900";
-
     return {
       a: ({ node, className, ...props }) => (
         <a
           {...props}
-          className={`underline ${linkClass} ${className ?? ""}`.trim()}
+          className={`underline link ${className ?? ""}`.trim()}
           target="_blank"
           rel="noreferrer"
         />
@@ -172,7 +159,7 @@ const UpdateNotice = () => {
         inline ? (
           <code
             {...props}
-            className={`rounded px-1 py-0.5 text-xs font-mono ${inlineCodeClass} ${
+            className={`rounded px-1 py-0.5 text-xs font-mono bg-selected ${
               className ?? ""
             }`.trim()}
           >
@@ -189,7 +176,7 @@ const UpdateNotice = () => {
       pre: ({ node, className, children, ...props }) => (
         <pre
           {...props}
-          className={`overflow-x-auto rounded-md border p-2 text-xs font-mono ${blockCodeClass} ${
+          className={`overflow-x-auto rounded-md border p-2 text-xs font-mono border-line bg-canvas ${
             className ?? ""
           }`.trim()}
         >
@@ -197,7 +184,7 @@ const UpdateNotice = () => {
         </pre>
       )
     };
-  }, [darkMode]);
+  }, []);
 
   const summaryMessage = useMemo(() => {
     if (status !== "error") return description;
@@ -208,13 +195,6 @@ const UpdateNotice = () => {
   }, [status, description]);
 
   if (!updateState) return null;
-
-  const cardSurface = darkMode
-    ? "bg-gray-900 border-gray-700 text-white"
-    : "bg-white border-gray-200 text-gray-900";
-
-  const softText = darkMode ? "text-gray-300" : "text-gray-700";
-  const mutedText = darkMode ? "text-gray-400" : "text-gray-600";
 
   const handleDismiss = () => {
     setUpdateState(null);
@@ -235,7 +215,7 @@ const UpdateNotice = () => {
   return (
     <div className="fixed top-14 right-4 z-[70] w-[28rem] max-w-[calc(100%-1.5rem)]">
       <div
-        className={`border shadow-2xl rounded-xl p-4 backdrop-blur-sm ${cardSurface}`}
+        className={`border shadow-2xl rounded-[10px] border-edge bg-dialog p-4`}
         style={{ WebkitAppRegion: "no-drag" }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -248,11 +228,11 @@ const UpdateNotice = () => {
                   : "Atualização falhou"}
               {versionLabel && ` • ${versionLabel}`}
             </div>
-            <p className={`text-xs leading-relaxed ${softText}`}>
+            <p className={`text-xs leading-relaxed text-soft`}>
               {status === "error" ? summaryMessage : description}
             </p>
             {releaseDateLabel && (
-              <p className={`text-[11px] ${mutedText}`}>
+              <p className={`text-[11px] text-muted`}>
                 Publicado em {releaseDateLabel}
               </p>
             )}
@@ -260,9 +240,7 @@ const UpdateNotice = () => {
 
           <button
             onClick={handleDismiss}
-            className={`p-1 rounded-lg transition hover:bg-white/10 ${
-              darkMode ? "text-gray-300" : "text-gray-500"
-            }`}
+            className={`p-1 text-muted hover:text-fg`}
             aria-label="Fechar aviso de atualização"
           >
             ×
@@ -271,11 +249,7 @@ const UpdateNotice = () => {
 
         {canShowReleaseNotes && showReleaseNotes && (
           <div
-            className={`mt-3 border rounded-lg max-h-48 overflow-auto ${
-              darkMode
-                ? "bg-gray-800/70 border-gray-700 text-gray-200"
-                : "bg-gray-50 border-gray-200 text-gray-800"
-            }`}
+            className={`mt-3 border rounded-lg max-h-48 overflow-auto border-line bg-canvas`}
           >
             <div className="p-3 text-sm leading-relaxed space-y-2">
               <ReactMarkdown
@@ -291,11 +265,7 @@ const UpdateNotice = () => {
 
         {status === "error" && showErrorDetails && description && (
           <div
-            className={`mt-3 border rounded-lg max-h-48 overflow-auto text-sm whitespace-pre-wrap leading-relaxed ${
-              darkMode
-                ? "bg-gray-800/70 border-gray-700 text-gray-200"
-                : "bg-gray-50 border-gray-200 text-gray-800"
-            }`}
+            className={`mt-3 border rounded-lg max-h-48 overflow-auto text-sm whitespace-pre-wrap leading-relaxed border-line bg-canvas`}
           >
             <div className="p-3">{description}</div>
           </div>
@@ -305,39 +275,26 @@ const UpdateNotice = () => {
           {canShowReleaseNotes && (
             <button
               onClick={() => setShowReleaseNotes((prev) => !prev)}
-              className={toneButton("neutral", darkMode, "sm")}
+              className="btn"
             >
               {showReleaseNotes ? "Ocultar release notes" : "Ver release notes"}
             </button>
           )}
           {status === "downloaded" ? (
             <>
-              <button
-                onClick={handleDismiss}
-                className={toneButton("neutral", darkMode, "sm")}
-              >
+              <button onClick={handleDismiss} className="btn">
                 Depois
               </button>
               <button
                 onClick={handleInstall}
-                className={`${toneButton(
-                  "primary",
-                  darkMode,
-                  "sm"
-                )} disabled:opacity-60 disabled:cursor-not-allowed`}
+                className="btn btn-primary"
                 disabled={isInstalling}
               >
                 {isInstalling ? "Reiniciando..." : "Instalar agora"}
               </button>
             </>
           ) : status === "available" ? (
-            <div
-              className={`px-3 py-1.5 text-xs rounded-lg ${
-                darkMode
-                  ? "bg-white/5 text-gray-200"
-                  : "bg-gray-100 text-gray-700"
-              }`}
-            >
+            <div className={`px-3 py-1.5 text-xs text-muted`}>
               Baixando atualização...
             </div>
           ) : (
@@ -345,15 +302,12 @@ const UpdateNotice = () => {
               {description && description.length > summaryMessage.length && (
                 <button
                   onClick={() => setShowErrorDetails((prev) => !prev)}
-                  className={toneButton("neutral", darkMode, "sm")}
+                  className="btn"
                 >
                   {showErrorDetails ? "Ocultar detalhes" : "Ver detalhes"}
                 </button>
               )}
-              <button
-                onClick={handleDismiss}
-                className={toneButton("warning", darkMode, "sm")}
-              >
+              <button onClick={handleDismiss} className="btn">
                 Fechar
               </button>
             </div>

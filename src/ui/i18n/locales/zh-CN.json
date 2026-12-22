@@ -29,7 +29,9 @@
   "header": {
     "back": "返回",
     "stats": "管理",
-    "disconnect": "断开连接"
+    "disconnect": "断开连接",
+    "connected": "已连接",
+    "theme": "切换主题"
   },
   "connectionHome": {
     "welcomeTitle": "欢迎使用 MemGUI",
@@ -42,7 +44,9 @@
   "connectionList": {
     "title": "连接",
     "empty": "未找到连接",
-    "edit": "编辑连接"
+    "edit": "编辑连接",
+    "deleteTitle": "删除连接？",
+    "deleteMessage": "从已保存的连接中移除“{{name}}”？"
   },
   "connectionModal": {
     "title": "新连接",
@@ -96,7 +100,8 @@
     "sshHostKeyMismatchTitle": "SSH 主机密钥已更改",
     "sshHostKeyMismatchMessage": "SSH 主机密钥已更改。期望：{{expected}}。收到：{{fingerprint}}。是否信任新密钥？",
     "sshHostKeyConfirm": "信任",
-    "sshHostKeyCancel": "取消"
+    "sshHostKeyCancel": "取消",
+    "retry": "重试"
   },
   "setupGuide": {
     "title": "配置指南",
@@ -176,7 +181,18 @@
       "confirm": "是，全部清除",
       "cancel": "取消"
     },
-    "flushSuccess": "所有键已成功清除。"
+    "flushSuccess": "所有键已成功清除。",
+    "on": "开",
+    "off": "关",
+    "noExpiration": "永不过期",
+    "noResults": "查询未返回任何键。",
+    "clearQuery": "清除查询",
+    "edit": "编辑",
+    "copy": "复制",
+    "deleteTitle": "删除键？",
+    "deleteMessage": "“{{key}}”将从服务器中删除，且无法撤销。",
+    "binaryWarning": "二进制值：以文本形式编辑或复制会损坏它。",
+    "truncated": "列表最多显示 {{limit}} 个键：可能有遗漏。"
   },
   "savedQueries": {
     "saveButton": "Save query",
@@ -322,7 +338,8 @@
     "items": "项",
     "batch": "批次",
     "cancel": "取消",
-    "close": "关闭"
+    "close": "关闭",
+    "dropFile": "将转储文件拖到此处或选择文件"
   },
   "storageSecurity": {
     "sshInfo": "使用 SSH 时，MemGUI 需要在本地保存凭据。加密可保护这些数据。",
@@ -349,7 +366,9 @@
       "enabled": "加密已启用。",
       "disabled": "加密已禁用。",
       "unlocked": "存储已解锁。"
-    }
+    },
+    "localEncrypted": "本地数据已加密",
+    "localPlain": "本地数据未加密"
   },
   "loadingModal": {
     "loading": "加载中..."
@@ -400,5 +419,19 @@
     "editKey": "编辑键失败。",
     "deleteKey": "删除键失败。",
     "flushKeys": "清除键失败。"
+  },
+  "nav": {
+    "keys": "键"
+  },
+  "palette": {
+    "placeholder": "转到连接、键或操作",
+    "searchKeys": "搜索包含“{{text}}”的键",
+    "empty": "未找到任何内容"
+  },
+  "keyModal": {
+    "format": "格式化",
+    "validJson": "JSON 有效",
+    "invalidJson": "JSON 无效",
+    "sizeWarning": "接近或超过服务器默认上限 1 MB。如果服务器拒绝该值，当前值会被删除。"
   }
 }

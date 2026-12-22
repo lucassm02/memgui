@@ -29,7 +29,9 @@
   "header": {
     "back": "戻る",
     "stats": "管理",
-    "disconnect": "切断"
+    "disconnect": "切断",
+    "connected": "接続中",
+    "theme": "テーマを切り替え"
   },
   "connectionHome": {
     "welcomeTitle": "MemGUIへようこそ",
@@ -42,7 +44,9 @@
   "connectionList": {
     "title": "接続",
     "empty": "接続が見つかりません",
-    "edit": "接続を編集"
+    "edit": "接続を編集",
+    "deleteTitle": "接続を削除しますか？",
+    "deleteMessage": "保存した接続から「{{name}}」を削除しますか？"
   },
   "connectionModal": {
     "title": "新しい接続",
@@ -96,7 +100,8 @@
     "sshHostKeyMismatchTitle": "SSH ホスト鍵が変更されました",
     "sshHostKeyMismatchMessage": "SSHホスト鍵が変更されました。期待値: {{expected}}。受信: {{fingerprint}}。新しい鍵を信頼しますか？",
     "sshHostKeyConfirm": "信頼",
-    "sshHostKeyCancel": "キャンセル"
+    "sshHostKeyCancel": "キャンセル",
+    "retry": "再試行"
   },
   "setupGuide": {
     "title": "セットアップガイド",
@@ -176,7 +181,18 @@
       "confirm": "はい、すべて削除",
       "cancel": "キャンセル"
     },
-    "flushSuccess": "すべてのキーを正常に削除しました。"
+    "flushSuccess": "すべてのキーを正常に削除しました。",
+    "on": "オン",
+    "off": "オフ",
+    "noExpiration": "期限なし",
+    "noResults": "クエリに一致するキーはありません。",
+    "clearQuery": "クエリをクリア",
+    "edit": "編集",
+    "copy": "コピー",
+    "deleteTitle": "キーを削除しますか？",
+    "deleteMessage": "「{{key}}」をサーバーから削除します。元に戻せません。",
+    "binaryWarning": "バイナリ値：テキストとして編集やコピーをすると壊れます。",
+    "truncated": "一覧は {{limit}} 件までです。表示されないキーがあるかもしれません。"
   },
   "savedQueries": {
     "saveButton": "Save query",
@@ -322,7 +338,8 @@
     "items": "項目",
     "batch": "バッチ",
     "cancel": "キャンセル",
-    "close": "閉じる"
+    "close": "閉じる",
+    "dropFile": "ダンプをここにドロップするか、ファイルを選択"
   },
   "storageSecurity": {
     "sshInfo": "SSH を使うには、MemGUI が認証情報をローカルに保存する必要があります。暗号化で保護されます。",
@@ -349,7 +366,9 @@
       "enabled": "暗号化を有効にしました。",
       "disabled": "暗号化を無効にしました。",
       "unlocked": "ストレージのロックを解除しました。"
-    }
+    },
+    "localEncrypted": "ローカルデータは暗号化済み",
+    "localPlain": "ローカルデータは未暗号化"
   },
   "loadingModal": {
     "loading": "読み込み中..."
@@ -400,5 +419,19 @@
     "editKey": "キーの編集に失敗しました。",
     "deleteKey": "キーの削除に失敗しました。",
     "flushKeys": "キーの削除に失敗しました。"
+  },
+  "nav": {
+    "keys": "キー"
+  },
+  "palette": {
+    "placeholder": "接続、キー、操作へ移動",
+    "searchKeys": "「{{text}}」を含むキーを検索",
+    "empty": "見つかりません"
+  },
+  "keyModal": {
+    "format": "整形",
+    "validJson": "有効な JSON",
+    "invalidJson": "無効な JSON",
+    "sizeWarning": "サーバーの既定の上限 1 MB に近いか超えています。拒否されると現在の値は削除されます。"
   }
 }

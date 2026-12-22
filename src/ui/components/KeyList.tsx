@@ -1,40 +1,36 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import { Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
-import {
-  ArrowPathIcon,
-  BookmarkIcon,
-  ClockIcon,
-  DocumentMagnifyingGlassIcon,
-  ListBulletIcon,
-  PencilSquareIcon,
-  PlayIcon,
-  PlusIcon,
-  QuestionMarkCircleIcon,
-  StarIcon,
-  TrashIcon
-} from "@heroicons/react/24/outline";
+import { StarIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
+import { isTauri } from "@tauri-apps/api/core";
 import CodeMirror from "@uiw/react-codemirror";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  KeyboardEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 
 import { useConnections } from "../hooks/useConnections";
-import { useDarkMode } from "../hooks/useDarkMode";
 import { useModal } from "../hooks/useModal";
 import { useStorage } from "../hooks/useStorage";
-import { toneButton } from "../utils/buttonTone";
 import { getConnectionIdentity } from "../utils/connectionIdentity";
+import { editorTheme } from "../utils/editor";
 import { formatBytes } from "../utils/formatBytes";
+import { formatDuration } from "../utils/formatDuration";
 import { queryLanguage } from "../utils/queryLanguage";
-import CreateKeyModal from "./CreateKeyModal";
-import Disclaimer from "./Disclaimer";
-import EditKeyModal from "./EditKeyModal";
-import QueryGuideModal from "./QueryGuideModal";
-import ViewDataModal from "./ViewDataModal";
+import KeyDetails from "./KeyDetails";
 import { parseKeyQuery } from "@/api/utils/keyQuery";
 import { DEFAULT_KEY_QUERY } from "@/ui/constants/keyQuery";
 
-const MAX_ITEMS = 10;
+const MAX_ITEMS = 50;
+/** Where the Rust client stops listing. */
+const MAX_LISTED_KEYS = 500_000;
 const MAX_HISTORY_ITEMS = 10;
 const STORAGE_SAVED_QUERIES = "SAVED_QUERIES";
 const STORAGE_QUERY_HISTORY = "QUERY_HISTORY";
@@ -90,31 +86,25 @@ const encodeStorageKey = (value: string) => {
 };
 
 const KeyList = () => {
-  const { darkMode } = useDarkMode();
   const {
     keys,
     handleLoadKeys,
-    handleDeleteKey,
-    handleCreateKey,
-    handleEditKey,
     currentConnection,
     lastQueryMetrics,
     totalKeyCount
   } = useConnections();
 
-  const {
-    openCreateModal,
-    openEditModal,
-    openViewDataModal,
-    openQueryGuideModal,
-    showAlert,
-    showConfirm
-  } = useModal();
+  const { openCreateModal, openQueryGuideModal, showAlert, showConfirm } =
+    useModal();
   const { getKey, setKey, storageVersion } = useStorage();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
 
-  const [queryInput, setQueryInput] = useState(DEFAULT_KEY_QUERY);
-  const [activeQuery, setActiveQuery] = useState(DEFAULT_KEY_QUERY);
+  const [queryInput, setQueryInput] = useState(
+    lastQueryMetrics?.query ?? DEFAULT_KEY_QUERY
+  );
+  const [activeQuery, setActiveQuery] = useState(queryInput);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [autoUpdate, setAutoUpdate] = useState(false);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [showSyntaxError, setShowSyntaxError] = useState(false);
@@ -460,29 +450,33 @@ const KeyList = () => {
     });
   }, [environmentKey, environmentStorageKey, setKey]);
 
-  const queryExtensions = useMemo(
-    () => [
+  const queryExtensions = useMemo(() => {
+    const run = () => {
+      void handleSearch();
+      return true;
+    };
+    return [
+      ...editorTheme,
       queryLanguage,
       EditorView.lineWrapping,
-      keymap.of([
-        {
-          key: "Ctrl-Enter",
-          run: () => {
-            void handleSearch();
-            return true;
-          }
-        },
-        {
-          key: "Cmd-Enter",
-          run: () => {
-            void handleSearch();
-            return true;
-          }
-        }
-      ])
-    ],
-    [handleSearch]
-  );
+      // The editor has its own Ctrl Enter, which adds a line.
+      Prec.highest(
+        keymap.of([
+          { key: "Ctrl-Enter", run },
+          { key: "Cmd-Enter", run }
+        ])
+      )
+    ];
+  }, [handleSearch]);
+
+  useEffect(() => {
+    const query = (location.state as { query?: string } | null)?.query;
+    if (query) void handleSearch(query);
+  }, [location.key]);
+
+  useEffect(() => {
+    setSelectedKey(null);
+  }, [currentConnection.id]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -532,500 +526,370 @@ const KeyList = () => {
     };
   }, [activeQuery, currentConnection.id]);
 
+  const selectedItem = keys.find((item) => item.key === selectedKey);
+  const count = new Intl.NumberFormat(i18n.language);
+  const formatTtl = (seconds?: number) => {
+    if (seconds) return formatDuration(seconds, i18n.language);
+    // With authentication the server does not tell when a key expires.
+    return currentConnection.username ? "—" : t("keyList.noExpiration");
+  };
+
+  const closeMenu = (element: Element) =>
+    element.closest("details")?.removeAttribute("open");
+
+  const moveSelection = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const row = (event.target as Element).closest("tr");
+    const next =
+      event.key === "ArrowDown"
+        ? row?.nextElementSibling
+        : row?.previousElementSibling;
+    const button = next?.querySelector("button");
+    button?.focus();
+    button?.click();
+  };
+
   return (
-    <div
-      className={`w-full px-2 sm:px-3 max-w-none mx-auto mt-6 transition-all ${
-        darkMode ? "bg-gray-900 text-gray-100" : "bg-gray-50 text-gray-900"
-      }`}
-    >
-      <Disclaimer
-        className="mt-6 mb-6"
-        showDisclaimer={showDisclaimer}
-        hideDisclaimer={() => setShowDisclaimer(false)}
-      >
-        <Trans
-          i18nKey="keyList.authWarning"
-          components={{ strong: <strong /> }}
-        />
-      </Disclaimer>
-      <div
-        className={`p-3 rounded-lg mb-2 border ${
-          darkMode
-            ? "bg-slate-940/60 border-slate-800/80"
-            : "bg-white border-slate-200"
-        }`}
-      >
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <div
-              className={`w-full flex-1  border transition-colors ${
-                darkMode
-                  ? "border-slate-700/60 bg-slate-950/60"
-                  : "border-slate-200 bg-white"
-              } ${
-                showErrorMessage ? "border-red-500 ring-1 ring-red-500/30" : ""
-              }`}
+    <>
+      <section className="flex min-w-0 flex-1 flex-col">
+        <div className="flex flex-col gap-2 border-b border-line p-3">
+          <div className="flex items-start gap-2">
+            <CodeMirror
+              value={queryInput}
+              onChange={setQueryInput}
+              theme="none"
+              extensions={queryExtensions}
+              placeholder={t("keyList.searchPlaceholder")}
+              aria-label={t("keyList.searchPlaceholder")}
+              maxHeight="120px"
+              basicSetup={{
+                lineNumbers: false,
+                foldGutter: false,
+                highlightActiveLine: false,
+                highlightSelectionMatches: false
+              }}
+              className={`min-w-0 flex-1 overflow-hidden rounded-md border bg-panel ${showErrorMessage ? "border-danger" : "border-focus"}`}
+            />
+            <button
+              type="button"
+              onClick={() => void handleSearch()}
+              className="btn btn-primary h-[38px]"
             >
-              <CodeMirror
-                value={queryInput}
-                onChange={(value) => setQueryInput(value)}
-                theme={darkMode ? "dark" : "light"}
-                color="blue"
-                extensions={queryExtensions}
-                placeholder={t("keyList.searchPlaceholder")}
-                minHeight="40px"
-                spellCheck={false}
-                className="text-sm"
-                basicSetup={{
-                  lineNumbers: false,
-                  foldGutter: false,
-                  highlightActiveLine: false,
-                  highlightSelectionMatches: false
-                }}
-              />
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={handleSearch}
-                className={`${toneButton("primary", darkMode, "icon")} !p-2`}
-                aria-label={t("keyList.searchButton")}
-                title={t("keyList.searchButton")}
-              >
-                <PlayIcon className="h-5 w-5" />
-              </button>
-              <button
-                onClick={openCreateModal}
-                className={`${toneButton("success", darkMode, "icon")} !p-2`}
-                aria-label={t("keyList.create")}
-                title={t("keyList.create")}
-              >
-                <PlusIcon className="h-5 w-5" />
-              </button>
-              <button
-                onClick={openQueryGuideModal}
-                className={`${toneButton("neutral", darkMode, "icon")} !p-2`}
-                aria-label={t("queryGuide.buttonLabel")}
-                title={t("queryGuide.buttonLabel")}
-              >
-                <QuestionMarkCircleIcon className="h-5 w-5" />
-              </button>
-            </div>
+              {t("keyList.searchButton")}
+              <kbd className="font-sans font-normal opacity-80">Ctrl ↵</kbd>
+            </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="btn h-[38px]"
+            >
+              + {t("keyList.create")}
+            </button>
           </div>
 
           {showErrorMessage ? (
-            <p className="text-xs text-red-500">
+            <p role="alert" className="text-danger">
               {t("keyList.searchSyntaxError", { error: queryError })}
             </p>
           ) : null}
 
-          <div
-            className={`mt-2 border-t pt-3 ${
-              darkMode ? "border-slate-800/70" : "border-slate-200"
-            }`}
-          >
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            {sortedSavedQueries.length > 0 ? (
+              <span>{t("savedQueries.savedTitle")}:</span>
+            ) : null}
+            {sortedSavedQueries.map((item) => {
+              const isPinned =
+                !!environmentKey &&
+                item.pinnedEnvironments?.includes(environmentKey);
+              const pinLabel = t(
+                isPinned ? "savedQueries.unpin" : "savedQueries.pin"
+              );
+              return (
+                <span
+                  key={item.id}
+                  className="group flex items-center gap-1 rounded border border-edge px-1.5 py-0.5 text-soft"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePin(item)}
+                    aria-label={`${pinLabel}: ${item.name}`}
+                    aria-pressed={isPinned}
+                    title={pinLabel}
+                    className="hover:text-fg"
+                  >
+                    {isPinned ? (
+                      <StarIconSolid className="h-3 w-3" />
+                    ) : (
+                      <StarIcon className="h-3 w-3" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleSearch(item.query)}
+                    title={item.query}
+                    className="max-w-40 truncate hover:text-fg"
+                  >
+                    {item.name}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteSavedQuery(item)}
+                    aria-label={`${t("common.delete")}: ${item.name}`}
+                    title={t("common.delete")}
+                    className="hidden group-focus-within:block group-hover:block hover:text-danger"
+                  >
+                    <TrashIcon className="h-3 w-3" />
+                  </button>
+                </span>
+              );
+            })}
+
+            {saveFormOpen ? (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void handleSaveQuery();
+                }}
+                className="flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  autoFocus
+                  value={saveName}
+                  onChange={(event) => {
+                    setSaveName(event.target.value);
+                    setSaveError("");
+                  }}
+                  aria-label={t("savedQueries.namePlaceholder")}
+                  placeholder={t("savedQueries.namePlaceholder")}
+                  className="input !h-6 !w-44"
+                />
+                <button type="submit" className="link">
+                  {t("common.save")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSaveFormOpen(false);
+                    setSaveName("");
+                    setSaveError("");
+                  }}
+                  className="hover:text-fg"
+                >
+                  {t("common.cancel")}
+                </button>
+              </form>
+            ) : (
               <button
                 type="button"
-                onClick={() => {
-                  setSaveFormOpen((prev) => !prev);
-                  setSaveError("");
-                }}
-                className={`${toneButton("warning", darkMode, "sm")} !px-2 !py-1 text-[11px]`}
-                aria-pressed={saveFormOpen}
+                onClick={() => setSaveFormOpen(true)}
+                className="hover:text-fg"
               >
-                <BookmarkIcon className="h-3.5 w-3.5" />
-                {t("savedQueries.saveButton")}
+                + {t("savedQueries.saveButton")}
               </button>
-              {saveFormOpen ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="text"
-                    value={saveName}
-                    onChange={(event) => {
-                      setSaveName(event.target.value);
-                      setSaveError("");
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        void handleSaveQuery();
-                      }
-                    }}
-                    placeholder={t("savedQueries.namePlaceholder")}
-                    className={`min-w-[160px] px-2 py-1 text-[11px] rounded-md border outline-none ${
-                      darkMode
-                        ? "bg-slate-950/60 border-slate-700/70 text-slate-200 placeholder:text-slate-500"
-                        : "bg-white border-slate-200 text-slate-700 placeholder:text-slate-400"
-                    }`}
-                  />
+            )}
+
+            <details
+              className="relative ml-2"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  closeMenu(event.currentTarget);
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") closeMenu(event.currentTarget);
+              }}
+            >
+              <summary className="list-none hover:text-fg [&::-webkit-details-marker]:hidden">
+                {t("savedQueries.recentTitle")} ▾
+              </summary>
+              {/* Focusable so that a click inside does not count as leaving. */}
+              <div
+                tabIndex={-1}
+                className="absolute left-0 z-20 mt-1 flex max-h-72 w-96 flex-col overflow-y-auto rounded-md border border-edge bg-dialog p-1 shadow-lg outline-none"
+              >
+                {recentQueries.map((entry) => (
                   <button
                     type="button"
-                    onClick={() => void handleSaveQuery()}
-                    className={`${toneButton(
-                      "primary",
-                      darkMode,
-                      "sm"
-                    )} !px-2 !py-1 text-[11px]`}
-                  >
-                    {t("common.save")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSaveFormOpen(false);
-                      setSaveName("");
-                      setSaveError("");
+                    key={entry.query}
+                    onClick={(event) => {
+                      closeMenu(event.currentTarget);
+                      void handleSearch(entry.query);
                     }}
-                    className={`${toneButton(
-                      "neutral",
-                      darkMode,
-                      "sm"
-                    )} !px-2 !py-1 text-[11px]`}
+                    title={entry.query}
+                    className="shrink-0 truncate rounded px-2 py-1.5 text-left font-mono text-soft hover:bg-selected hover:text-fg"
                   >
-                    {t("common.cancel")}
+                    {entry.query}
                   </button>
-                </div>
-              ) : null}
-            </div>
-            {saveError ? (
-              <p className="mt-1 text-xs text-red-500">{saveError}</p>
-            ) : null}
-
-            <div className="mt-3 grid gap-3 lg:grid-cols-2">
-              <div
-                className={`rounded-md border p-2 ${
-                  darkMode
-                    ? "bg-slate-950/40 border-slate-800/70"
-                    : "bg-slate-50 border-slate-200"
-                }`}
-              >
-                <div className="mb-2 flex items-center justify-between">
-                  <span
-                    className={`text-[11px] font-semibold uppercase tracking-wide ${
-                      darkMode ? "text-slate-300" : "text-slate-600"
-                    }`}
-                  >
-                    {t("savedQueries.savedTitle")}
-                  </span>
-                  <span
-                    className={`text-[10px] ${
-                      darkMode ? "text-slate-500" : "text-slate-500"
-                    }`}
-                  >
-                    {savedQueries.length}
-                  </span>
-                </div>
-                {sortedSavedQueries.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {sortedSavedQueries.map((item) => {
-                      const isPinned =
-                        !!environmentKey &&
-                        item.pinnedEnvironments?.includes(environmentKey);
-                      return (
-                        <div
-                          key={item.id}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] ${
-                            darkMode
-                              ? "bg-slate-900/60 border-slate-700/60 text-slate-200"
-                              : "bg-white border-slate-200 text-slate-700"
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => void handleSearch(item.query)}
-                            className="max-w-[160px] truncate text-left hover:underline cursor-pointer"
-                            title={item.query}
-                          >
-                            {item.name}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleTogglePin(item)}
-                            disabled={!environmentKey}
-                            className={`p-0.5 ${
-                              !environmentKey
-                                ? "cursor-not-allowed opacity-40"
-                                : ""
-                            }`}
-                            title={
-                              isPinned
-                                ? t("savedQueries.unpin")
-                                : t("savedQueries.pin")
-                            }
-                          >
-                            {isPinned ? (
-                              <StarIconSolid className="h-3.5 w-3.5 text-amber-400" />
-                            ) : (
-                              <StarIcon className="h-3.5 w-3.5" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteSavedQuery(item)}
-                            className="p-0.5"
-                            title={t("common.delete")}
-                          >
-                            <TrashIcon className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p
-                    className={`text-xs ${
-                      darkMode ? "text-slate-400" : "text-slate-500"
-                    }`}
-                  >
-                    {t("savedQueries.emptySaved")}
-                  </p>
-                )}
-                {!environmentKey ? (
-                  <p
-                    className={`mt-2 text-[10px] ${
-                      darkMode ? "text-slate-500" : "text-slate-500"
-                    }`}
-                  >
-                    {t("savedQueries.pinHint")}
-                  </p>
-                ) : null}
-              </div>
-
-              <div
-                className={`rounded-md border p-2 ${
-                  darkMode
-                    ? "bg-slate-950/40 border-slate-800/70"
-                    : "bg-slate-50 border-slate-200"
-                }`}
-              >
-                <div className="mb-2 flex items-center justify-between">
-                  <span
-                    className={`text-[11px] font-semibold uppercase tracking-wide ${
-                      darkMode ? "text-slate-300" : "text-slate-600"
-                    }`}
-                  >
-                    {t("savedQueries.recentTitle")}
-                  </span>
-                  {recentQueries.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={handleClearHistory}
-                      className={`text-[10px] ${
-                        darkMode ? "text-slate-400" : "text-slate-500"
-                      } hover:underline`}
-                    >
-                      {t("savedQueries.clearHistory")}
-                    </button>
-                  ) : null}
-                </div>
+                ))}
                 {recentQueries.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {recentQueries.map((entry) => (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      closeMenu(event.currentTarget);
+                      handleClearHistory();
+                    }}
+                    className="link mt-1 shrink-0 border-t border-line px-2 py-1.5 text-left"
+                  >
+                    {t("savedQueries.clearHistory")}
+                  </button>
+                ) : (
+                  <p className="px-2 py-1.5">{t("savedQueries.emptyRecent")}</p>
+                )}
+              </div>
+            </details>
+
+            <button
+              type="button"
+              onClick={openQueryGuideModal}
+              className="ml-auto hover:text-fg"
+            >
+              {t("queryGuide.buttonLabel")} ?
+            </button>
+          </div>
+          {saveError ? (
+            <p role="alert" className="text-xs text-danger">
+              {saveError}
+            </p>
+          ) : null}
+        </div>
+
+        {showDisclaimer ? (
+          <div className="flex items-start gap-3 border-b border-line px-3 py-2 text-xs text-warn">
+            <p className="flex-1">
+              <Trans
+                i18nKey="keyList.authWarning"
+                components={{ strong: <strong /> }}
+              />
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowDisclaimer(false)}
+              aria-label={t("common.close")}
+            >
+              <XMarkIcon className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
+
+        <div className="min-h-0 flex-1 overflow-auto">
+          {keys.length > 0 ? (
+            <table className="table-dense table-fixed text-left">
+              <thead>
+                <tr>
+                  <th scope="col">{t("keyList.columns.key")}</th>
+                  <th scope="col">{t("keyList.columns.value")}</th>
+                  <th scope="col" className="w-[116px]">
+                    TTL
+                  </th>
+                  <th scope="col" className="w-[96px] !text-right">
+                    {t("keyList.columns.size")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="font-mono text-xs" onKeyDown={moveSelection}>
+                {keys.map((item) => (
+                  <tr
+                    key={item.key}
+                    onClick={() => setSelectedKey(item.key)}
+                    className={`cursor-pointer ${item.key === selectedKey ? "bg-selected" : "hover:bg-panel"}`}
+                  >
+                    <td>
                       <button
                         type="button"
-                        key={`${entry.query}-${entry.usedAt}`}
-                        onClick={() => void handleSearch(entry.query)}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] cursor-pointer ${
-                          darkMode
-                            ? "bg-slate-900/60 border-slate-700/60 text-slate-200"
-                            : "bg-white border-slate-200 text-slate-700"
-                        }`}
-                        title={entry.query}
+                        aria-pressed={item.key === selectedKey}
+                        title={item.key}
+                        className="block w-full truncate text-left"
                       >
-                        <ClockIcon className="h-3 w-3" />
-                        <span className="max-w-[200px] truncate">
-                          {entry.query}
-                        </span>
+                        {item.key}
                       </button>
-                    ))}
-                  </div>
-                ) : (
-                  <p
-                    className={`text-xs ${
-                      darkMode ? "text-slate-400" : "text-slate-500"
-                    }`}
+                    </td>
+                    <td className="truncate text-muted">
+                      {/* The row only shows the start; a value can have 1 MB. */}
+                      {item.value.slice(0, 200)}
+                    </td>
+                    <td
+                      className="truncate text-soft"
+                      title={
+                        item.timeUntilExpiration
+                          ? `${item.timeUntilExpiration} s`
+                          : undefined
+                      }
+                    >
+                      {formatTtl(item.timeUntilExpiration)}
+                    </td>
+                    <td
+                      className="truncate text-right text-soft"
+                      title={`${item.size} B`}
+                    >
+                      {formatBytes(item.size)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : lastQueryMetrics ? (
+            <div className="flex h-full flex-col items-center justify-center gap-3 p-7 text-center">
+              <h2 className="text-base font-semibold">{t("dump.empty")}</h2>
+              {totalKeyCount ? (
+                <>
+                  <p className="text-muted">{t("keyList.noResults")}</p>
+                  <button
+                    type="button"
+                    onClick={() => void handleSearch(DEFAULT_KEY_QUERY)}
+                    className="btn"
                   >
-                    {t("savedQueries.emptyRecent")}
-                  </p>
-                )}
-              </div>
+                    {t("keyList.clearQuery")}
+                  </button>
+                </>
+              ) : null}
             </div>
-          </div>
+          ) : null}
         </div>
-      </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {totalKeyCount !== undefined ? (
-          <span
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 border text-[11px] ${
-              darkMode
-                ? "bg-slate-900/60 text-slate-200 border-slate-700/60"
-                : "bg-white text-slate-700 border-slate-200"
-            }`}
-          >
-            {t("keyList.title")}: {totalKeyCount}
-          </span>
-        ) : null}
-        {lastQueryMetrics ? (
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 border ${
-                darkMode
-                  ? "bg-slate-900/60 text-slate-200 border-slate-700/60"
-                  : "bg-white text-slate-700 border-slate-200"
-              }`}
-            >
-              <ListBulletIcon className="h-3 w-3" />
+        <div className="flex shrink-0 flex-wrap gap-x-5 border-t border-line bg-panel px-3 py-[7px] text-xs text-muted">
+          {lastQueryMetrics ? (
+            <span>
               {t("keyList.searchResults", {
-                count: lastQueryMetrics.count
-              })}
-            </span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 border ${
-                darkMode
-                  ? "bg-slate-900/60 text-slate-200 border-slate-700/60"
-                  : "bg-white text-slate-700 border-slate-200"
-              }`}
-            >
-              <ClockIcon className="h-3 w-3" />
+                count: keys.length
+              })}{" "}
+              ·{" "}
               {t("keyList.searchDuration", {
-                duration: lastQueryMetrics.durationMs
+                duration: count.format(lastQueryMetrics.durationMs)
               })}
             </span>
-          </div>
-        ) : null}
-        <button
-          onClick={() => setAutoUpdate((prev) => !prev)}
-          className={`${toneButton(
-            autoUpdate ? "primary" : "neutral",
-            darkMode,
-            "sm"
-          )} !px-2 !py-1 text-[11px]`}
-          aria-pressed={autoUpdate}
-          title={t("keyList.autoRefresh")}
-        >
-          <ArrowPathIcon className="h-3 w-3" />
-          <span className="hidden sm:inline">{t("keyList.autoRefresh")}</span>
-        </button>
-      </div>
-
-      <div
-        className={`overflow-hidden mb-6 rounded-md border ${
-          darkMode
-            ? "bg-slate-900/40 border-slate-700/60"
-            : "bg-white border-slate-200"
-        }`}
-      >
-        <table className="w-full text-xs text-left">
-          <thead
-            className={`text-[10px] uppercase tracking-wide ${
-              darkMode
-                ? "bg-gray-700 text-gray-300"
-                : "bg-gray-200 text-gray-700"
-            }`}
+          ) : null}
+          {totalKeyCount !== undefined ? (
+            <span>
+              {t("keyList.title")}: {count.format(totalKeyCount)}
+            </span>
+          ) : null}
+          {isTauri() && (totalKeyCount ?? 0) >= MAX_LISTED_KEYS ? (
+            <span className="text-warn">
+              {t("keyList.truncated", { limit: count.format(MAX_LISTED_KEYS) })}
+            </span>
+          ) : null}
+          <button
+            type="button"
+            aria-pressed={autoUpdate}
+            onClick={() => setAutoUpdate(!autoUpdate)}
+            className={`ml-auto hover:text-fg ${autoUpdate ? "text-ok" : ""}`}
           >
-            <tr>
-              <th className="px-3 py-2">{t("keyList.columns.key")}</th>
-              <th className="px-3 py-2">{t("keyList.columns.value")}</th>
-              <th className="px-3 py-2">{t("keyList.columns.expiration")}</th>
-              <th className="px-3 py-2">{t("keyList.columns.size")}</th>
-              <th className="px-3 py-2 text-right">
-                {t("keyList.columns.actions")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {keys.length > 0 ? (
-              keys.map((item) => (
-                <tr
-                  key={item.key}
-                  className={`border-b transition-all ${
-                    darkMode
-                      ? "border-gray-700 hover:bg-gray-700 "
-                      : "border-gray-300 hover:bg-gray-100"
-                  }`}
-                >
-                  <td
-                    className={`px-3 py-2 truncate max-w-[240px] ${
-                      darkMode ? "text-gray-100" : "text-gray-800"
-                    }`}
-                  >
-                    {item.key}
-                  </td>
-                  <td
-                    className={`px-3 py-2 truncate max-w-[220px] ${
-                      darkMode ? "text-gray-300" : "text-gray-700"
-                    }`}
-                  >
-                    {item.value}
-                  </td>
-                  <td
-                    className={`px-3 py-2 truncate max-w-[220px] ${
-                      darkMode ? "text-gray-300" : "text-gray-700"
-                    }`}
-                  >
-                    {item.timeUntilExpiration}
-                  </td>
-                  <td
-                    className={`px-3 py-2 truncate max-w-[220px] ${
-                      darkMode ? "text-gray-300" : "text-gray-700"
-                    }`}
-                    title={`${item.size} B`}
-                  >
-                    {formatBytes(item.size)}
-                  </td>
-                  <td className="px-3 py-2 text-right align-middle">
-                    <div className="flex justify-end items-center gap-2">
-                      <button
-                        onClick={() => openViewDataModal(item)}
-                        className={`${toneButton(
-                          "primary",
-                          darkMode,
-                          "icon"
-                        )} !p-1.5`}
-                      >
-                        <DocumentMagnifyingGlassIcon className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => openEditModal(item)}
-                        className={`${toneButton(
-                          "primary",
-                          darkMode,
-                          "icon"
-                        )} !p-1.5`}
-                      >
-                        <PencilSquareIcon className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteKey(item.key)}
-                        className={`${toneButton(
-                          "danger",
-                          darkMode,
-                          "icon"
-                        )} !p-1.5`}
-                      >
-                        <TrashIcon className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={5} className="px-3 py-3 text-center text-gray-500">
-                  {t("keyList.empty")}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            ↻ {t("keyList.autoRefresh")}:{" "}
+            {t(autoUpdate ? "keyList.on" : "keyList.off")}
+          </button>
+        </div>
+      </section>
 
-      <CreateKeyModal onSave={handleCreateKey} />
-      <EditKeyModal onSave={handleEditKey} />
-      <ViewDataModal />
-      <QueryGuideModal />
-    </div>
+      {selectedItem ? (
+        <KeyDetails
+          item={selectedItem}
+          ttl={formatTtl(selectedItem.timeUntilExpiration)}
+          onClose={() => setSelectedKey(null)}
+        />
+      ) : null}
+    </>
   );
 };
 
