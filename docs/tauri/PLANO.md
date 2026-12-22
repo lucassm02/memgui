@@ -20,7 +20,9 @@ Base analisada: commit 295f6b3 (release 1.3.1), em 2026-12-21.
 - Não testado: Windows e macOS. Na UI nova: SSH pelo Electron e botão Copiar.
 - O Electron continua funcionando: `src/ui/services/api.ts` usa HTTP fora do Tauri e
   `tauriAdapter.ts` dentro dele. Cada comando novo entra no `switch` do adaptador.
-- Próximo passo: etapa 7 (updater, empacotamento e CI).
+- Feito (etapa 7): updater (`src-tauri/src/updater.rs`), pacotes NSIS, deb e AppImage e os
+  workflows `ci.yml` e `release.yml`.
+- Próximo passo: validar a release candidate da 2.0.0 e decidir a migração do Electron (abaixo).
 - Rodar: `yarn tauri dev`. Testes: `cargo test` em `src-tauri/` (precisa de Docker).
 - Pouco disco na máquina: rodar `cargo clean` em `src-tauri/` ao terminar.
 
@@ -93,7 +95,7 @@ Base analisada: commit 295f6b3 (release 1.3.1), em 2026-12-21.
   (`resolvedParams` fora de escopo). Vale também para o Electron.
 - Identificador do app: `com.memgui.desktop` (o Tauri desaconselha terminar em `.app`, como o
   `com.memgui.app` do Electron). Avaliar na etapa 7 a migração de quem já tem o app instalado.
-- Tauri não gera Snap direto como o electron-builder.
+- Tauri não gera Snap direto como o electron-builder. O Snap já não saía desde a 1.2.0; não tem mais.
 - Paleta de comandos (Ctrl K) aparece nos mockups e é função nova: confirmar se entra.
 
 ## Mockups
@@ -113,3 +115,23 @@ medidas, mas não renderizam sozinhos no navegador. Os dados são de exemplo. As
   `assetsInlineLimit: 0` no Vite pelo mesmo motivo.
 - `dragDropEnabled: false` no Tauri: sem isso, arrastar o dump para o modal não funciona.
 - Limite padrão da busca: 50 (era 10).
+
+## Release e updater (etapa 7)
+- Versão: só em `package.json` (o `tauri.conf.json` aponta para ele). Notas: `CHANGELOG.md`; uma
+  release candidate usa a seção da versão final.
+- Publicar: mudar a versão, commitar e enviar a tag `v<versão>`. O workflow testa, gera os pacotes
+  e cria um rascunho no GitHub; só chega aos usuários quando alguém publicar.
+- Chave do updater: privada em `~/.tauri/memgui.key` e no secret `TAURI_SIGNING_PRIVATE_KEY`; a
+  pública está no `tauri.conf.json`. Guardar uma cópia: sem ela, quem já instalou não atualiza mais.
+- `yarn tauri build` local não precisa da chave; o release usa `tauri.release.conf.json`.
+- O updater olha só o último release estável; release candidate não é oferecida a ninguém.
+- Falha ao procurar atualização não aparece na tela (seria um aviso a cada início sem internet).
+- Pacotes de macOS não são gerados (o Electron também não gerava) e o Windows não é assinado.
+
+### Migração de quem usa o Electron (decidir antes de publicar a 2.0.0 final)
+- O Electron 1.3.1 procura `latest.yml` e `latest-linux.yml` no último release estável. Sem esses
+  arquivos, a 2.0.0 final faz ele mostrar "Atualização falhou" a cada início, sem atualizar.
+- Caminho a testar: publicar os dois arquivos apontando para os pacotes do Tauri. No Windows, o
+  instalador novo não remove o app antigo (outra pasta e outro identificador).
+- Linux: o deb novo (`mem-gui`) remove o antigo (`memgui`) ao instalar; testado com o 1.3.1.
+- As conexões salvas são as mesmas nos dois apps.
