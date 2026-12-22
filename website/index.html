@@ -1,332 +1,353 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MemGUI - Memcached GUI Client for Windows and Linux</title>
+    <meta
+      name="description"
+      content="MemGUI is a fast desktop GUI client for Memcached: search keys with a query language, edit JSON, connect with SASL or SSH, import and export dumps, and watch server stats."
+    />
+    <meta
+      name="keywords"
+      content="MemGUI, Memcached GUI client, Memcached desktop app, query language, SSH, SASL authentication, dump import export, encrypted storage, cache key management, Memcached monitoring"
+    />
+    <meta name="author" content="lucassm02" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0a0d12" />
+    <link rel="canonical" href="https://lucassm02.github.io/memgui/" />
+    <link rel="icon" type="image/svg+xml" href="asset/icons/icon.svg" />
 
-<head>
-  <!-- Required Meta Tags for SEO -->
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml"
-    href="https://raw.githubusercontent.com/lucassm02/memgui/main/asset/images/logo-white.svg" />
-  <meta name="description"
-    content="MemGUI is a desktop GUI client for Memcached with a custom search DSL, query history, SSH/SASL connections, dump import/export, encrypted storage, and server insights." />
-  <meta name="keywords"
-    content="MemGUI, Memcached GUI client, Memcached desktop app, search DSL, query history, export filtering, SSH, SASL authentication, dump import export, encrypted storage, cache key management, Memcached monitoring, cache GUI" />
-  <meta name="author" content="lucassm02" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://lucassm02.github.io/memgui/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lucassm02.github.io/memgui/" />
+    <meta property="og:title" content="MemGUI - Memcached GUI Client" />
+    <meta
+      property="og:description"
+      content="Search, edit and monitor Memcached from a small, fast desktop app for Windows and Linux."
+    />
+    <meta
+      property="og:image"
+      content="https://lucassm02.github.io/memgui/asset/banners/banner-gray.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://lucassm02.github.io/memgui/" />
-  <meta property="og:title" content="MemGUI - Memcached GUI Client with Search DSL" />
-  <meta property="og:description"
-    content="Manage and monitor Memcached servers with a desktop GUI client featuring a custom search DSL, query history, SSH/SASL connections, dump import/export, and server insights." />
-  <meta property="og:image"
-    content="https://raw.githubusercontent.com/lucassm02/memgui/main/asset/banners/banner-gray.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
 
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://lucassm02.github.io/memgui/" />
-  <meta name="twitter:title" content="MemGUI - Memcached GUI Client with Search DSL" />
-  <meta name="twitter:description"
-    content="Manage and monitor Memcached servers with a desktop GUI client featuring a custom search DSL, query history, SSH/SASL connections, dump import/export, and server insights." />
-  <meta name="theme-color" content="#0b1220" />
-  <meta name="twitter:image"
-    content="https://raw.githubusercontent.com/lucassm02/memgui/main/asset/banners/banner-gray.png" />
-
-  <title>MemGUI - Memcached GUI Client with Search DSL & SSH</title>
-
-  <!-- Google Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@300;400;500;600&display=swap"
-    rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-</head>
-
-<body>
-  <!-- HERO / HEADER -->
-  <header class="hero" id="top">
-    <div class="version-pill" data-reveal>
-      <span class="pill-dot"></span>
-      <span>Version 1.3.1: Search DSL, query history, faster key search</span>
-    </div>
-    <img src="https://raw.githubusercontent.com/lucassm02/memgui/main/asset/images/logo-white.svg" alt="MemGUI Logo"
-      data-reveal />
-    <h1 data-reveal>MemGUI</h1>
-    <p data-reveal>
-      A fast Memcached GUI client with a custom search DSL, query history,
-      SSH/SASL connections, and export filtering. Find, inspect, and ship key
-      changes without living in the CLI.
-    </p>
-    <div class="hero-tags" data-reveal>
-      <span class="tag">Search language</span>
-      <span class="tag">Query history</span>
-      <span class="tag">Security</span>
-      <span class="tag">Import/Export</span>
-    </div>
-    <div class="cta-buttons" data-reveal>
-      <a href="#download">Download 1.3.1</a>
-      <a href="https://github.com/lucassm02/memgui" target="_blank">View on GitHub</a>
-      <a class="ghost-link" href="#whats-new">See what is new</a>
-    </div>
-  </header>
-
-  <!-- NAVIGATION -->
-  <nav>
-    <ul>
-      <li><a href="#about">About</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#download">Download</a></li>
-      <li><a href="#example">Example</a></li>
-      <li><a href="#installation">Installation</a></li>
-      <li><a href="#license">License</a></li>
-      <li><a href="#contact">Contact</a></li>
-      <li><a href="#whats-new">What is new</a></li>
-    </ul>
-  </nav>
-
-  <!-- MAIN CONTENT -->
-  <main>
-    <!-- ABOUT SECTION -->
-    <section id="about" data-reveal>
-      <h2>About MemGUI</h2>
-      <p>
-        <strong>MemGUI</strong> is a powerful, intuitive desktop GUI client
-        for <em>Memcached</em> with a search DSL, query history, SSH/SASL
-        connections, dump import/export, encrypted local storage, and fast
-        threaded search. Manage connections, switch between servers, and keep
-        every key, stat, and connection in view.
-      </p>
-      <p class="sub-heading">
-        Version 1.3.1 adds a custom search DSL with export filtering, query
-        history, faster threaded key search, plus help and connection
-        reactivation.
-      </p>
-    </section>
-
-    <!-- WHAT'S NEW -->
-    <section id="whats-new" data-reveal>
-      <h2>What is new in 1.3.1</h2>
-      <p class="sub-heading">
-        Released 2026-01-27. Latest release highlights.
-      </p>
-      <div class="changelog-grid">
-        <div class="changelog-card" data-reveal>
-          <h3>Added</h3>
-          <ul>
-            <li>Custom search DSL with extensions and export filtering.</li>
-            <li>Query history to quickly reuse recent searches.</li>
-            <li>Help button and connection reactivation flow.</li>
-            <li>Fallback language when a translation key is missing.</li>
-            <li>Key list UI refreshed for faster browsing.</li>
-          </ul>
+  <body>
+    <header class="topbar">
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="#top">
+          <img
+            src="asset/images/logo-white.svg"
+            alt=""
+            width="28"
+            height="28"
+          />
+          MemGUI
+        </a>
+        <div class="links">
+          <a href="#features">Features</a>
+          <a href="#screenshots">Screenshots</a>
+          <a href="#whats-new">What's new</a>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/lucassm02/memgui">GitHub</a>
         </div>
-        <div class="changelog-card" data-reveal>
-          <h3>Changed</h3>
-          <ul>
-            <li>Search language syntax updated for new DSL rules.</li>
-            <li>Key search now runs with threads for responsiveness.</li>
-            <li>Key search component streamlined for clarity.</li>
-            <li>Private key selection no longer filters by file.</li>
-            <li>Internal refactors removed ineffective overengineering.</li>
-          </ul>
-        </div>
-        <div class="changelog-card" data-reveal>
-          <h3>Fixed</h3>
-          <ul>
-            <li>Translation typos corrected across locale files.</li>
-          </ul>
-        </div>
-      </div>
-      <a class="changelog-link" href="https://github.com/lucassm02/memgui/blob/main/CHANGELOG.md" target="_blank"
-        data-reveal>
-        Read the full changelog
-      </a>
-    </section>
+        <a class="button small" href="#download">Download</a>
+      </nav>
+    </header>
 
-    <!-- FEATURES SECTION -->
-    <section id="features" data-reveal>
-      <h2>Key Features</h2>
-      <div class="features-grid">
-        <div class="feature-card" data-reveal>
-          <h3>Search DSL + Query History</h3>
+    <main id="top">
+      <section class="hero wrap">
+        <a class="pill" href="#whats-new">
+          <strong>2.0</strong> Rewritten in Rust, with a new interface
+        </a>
+        <h1>See what is inside<br />your Memcached</h1>
+        <p class="lead">
+          MemGUI is a small, fast desktop client to search, edit and monitor
+          Memcached, without living in the command line.
+        </p>
+        <div class="actions">
+          <a class="button" href="#download">Download 2.0.0</a>
+          <a class="button ghost" href="https://github.com/lucassm02/memgui">
+            View on GitHub
+          </a>
+        </div>
+        <p class="note">Windows and Linux · Free for non-commercial use</p>
+        <img
+          class="shot"
+          src="screenshots/keys.png"
+          width="2560"
+          height="1600"
+          alt="MemGUI listing keys filtered by a query, with a JSON value open in the side panel"
+        />
+      </section>
+
+      <section class="wrap" id="features">
+        <h2>Everything you need to work with keys</h2>
+        <div class="bento">
+          <article class="card wide">
+            <h3>A query language for your cache</h3>
+            <p>
+              Filter by key, value or TTL, sort, and set limits. Save the
+              searches you use most and get back to the recent ones.
+            </p>
+            <pre><code><b>key</b> <i>startswith</i> <s>"session:"</s> <i>and</i> <b>ttl</b> &lt; <u>600</u> <i>order by</i> <b>ttl</b>
+<i>is</i> <b>json</b> <i>and</i> <b>value</b> <i>contains</i> <s>"admin"</s> <i>limit</i> <u>50</u>
+<b>key</b> <i>match</i> <s>/^user:\d+$/</s> <i>order by</i> <b>key</b> <i>desc</i></code></pre>
+          </article>
+          <article class="card">
+            <h3>Secure connections</h3>
+            <p>
+              Username and password (SASL), or an SSH tunnel with host key
+              verification.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Encrypted on disk</h3>
+            <p>
+              Protect saved connections and SSH secrets with a password
+              (AES-256-GCM).
+            </p>
+          </article>
+          <article class="card">
+            <h3>Readable values</h3>
+            <p>
+              JSON, HTML and XML are highlighted. Edit in place, with validation
+              before saving.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Import and export</h3>
+            <p>
+              Dump everything or only what a query matches, and load it into
+              another server.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Server insights</h3>
+            <p>
+              Hit rate, memory, connections, evictions and slab statistics at a
+              glance.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Made for the keyboard</h3>
+            <p>
+              Press <kbd>Ctrl</kbd> <kbd>K</kbd> to jump to any connection, key
+              or action.
+            </p>
+          </article>
+          <article class="card wide">
+            <h3>In your language, in your theme</h3>
+            <p>
+              Light and dark themes, and an interface in English, Portuguese,
+              Spanish, French, German, Chinese, Japanese, Korean and Arabic.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap" id="screenshots">
+        <h2>Take a look</h2>
+        <div class="gallery">
+          <figure>
+            <a href="screenshots/keys-light.png">
+              <img
+                src="screenshots/keys-light.png"
+                width="2560"
+                height="1600"
+                loading="lazy"
+                alt="Key list in the light theme"
+              />
+            </a>
+            <figcaption>Light theme</figcaption>
+          </figure>
+          <figure>
+            <a href="screenshots/management.png">
+              <img
+                src="screenshots/management.png"
+                width="2560"
+                height="1600"
+                loading="lazy"
+                alt="Server metrics and slab statistics"
+              />
+            </a>
+            <figcaption>Server management</figcaption>
+          </figure>
+          <figure>
+            <a href="screenshots/new-key.png">
+              <img
+                src="screenshots/new-key.png"
+                width="2560"
+                height="1600"
+                loading="lazy"
+                alt="Creating a key with a JSON value"
+              />
+            </a>
+            <figcaption>Key editor</figcaption>
+          </figure>
+          <figure>
+            <a href="screenshots/command-palette.png">
+              <img
+                src="screenshots/command-palette.png"
+                width="2560"
+                height="1600"
+                loading="lazy"
+                alt="Quick search opened with Ctrl K"
+              />
+            </a>
+            <figcaption>Quick search</figcaption>
+          </figure>
+          <figure>
+            <a href="screenshots/new-connection.png">
+              <img
+                src="screenshots/new-connection.png"
+                width="2560"
+                height="1600"
+                loading="lazy"
+                alt="Connection form with username and password"
+              />
+            </a>
+            <figcaption>New connection</figcaption>
+          </figure>
+          <figure>
+            <a href="screenshots/export.png">
+              <img
+                src="screenshots/export.png"
+                width="2560"
+                height="1600"
+                loading="lazy"
+                alt="Exporting the keys that match a query"
+              />
+            </a>
+            <figcaption>Dump export</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap" id="whats-new">
+        <h2>What's new in 2.0</h2>
+        <div class="stats">
+          <div><strong>5 MB</strong> Windows installer, down from 92 MB</div>
+          <div><strong>Rust</strong> core built with Tauri, no Electron</div>
+          <div><strong>0</strong> steps to keep your saved connections</div>
+        </div>
+        <ul class="news">
+          <li>New interface with a sidebar and a details panel.</li>
+          <li>
+            Username and password (SASL) now work for keys, not only stats.
+          </li>
+          <li>Quick search with Ctrl K for connections, keys and actions.</li>
+          <li>Binary values are protected against edits that corrupt them.</li>
+          <li>A failed connection switch no longer drops the current one.</li>
+        </ul>
+        <a href="https://github.com/lucassm02/memgui/blob/main/CHANGELOG.md">
+          Read the full changelog
+        </a>
+      </section>
+
+      <section class="wrap" id="download">
+        <h2>Download MemGUI 2.0.0</h2>
+        <div class="downloads">
+          <a
+            class="card"
+            href="https://github.com/lucassm02/memgui/releases/download/v2.0.0/MemGUI_2.0.0_x64-setup.exe"
+          >
+            <h3>Windows</h3>
+            <p>Installer · 64-bit</p>
+            <span>Download .exe</span>
+          </a>
+          <a
+            class="card"
+            href="https://github.com/lucassm02/memgui/releases/download/v2.0.0/MemGUI_2.0.0_amd64.deb"
+          >
+            <h3>Debian and Ubuntu</h3>
+            <p>Package · 64-bit</p>
+            <span>Download .deb</span>
+          </a>
+          <a
+            class="card"
+            href="https://github.com/lucassm02/memgui/releases/download/v2.0.0/MemGUI_2.0.0_amd64.AppImage"
+          >
+            <h3>Other Linux</h3>
+            <p>AppImage · 64-bit · no install</p>
+            <span>Download .AppImage</span>
+          </a>
+        </div>
+        <p class="note">
+          Other versions are on
+          <a href="https://github.com/lucassm02/memgui/releases"
+            >GitHub Releases</a
+          >. The app updates itself from then on.
+        </p>
+      </section>
+
+      <section class="wrap" id="faq">
+        <h2>Questions</h2>
+        <details>
+          <summary>I use MemGUI 1.x. Will I lose my connections?</summary>
           <p>
-            Filter keys with ordering and limits, then reuse searches from
-            history to move faster.
+            No. Version 2 reads the same data file, including the encrypted one.
+            Close the old version before opening the new one.
           </p>
-        </div>
-        <div class="feature-card" data-reveal>
-          <h3>Export Filtering</h3>
+        </details>
+        <details>
+          <summary>Windows shows a SmartScreen warning. Why?</summary>
           <p>
-            Export only what you need by applying DSL filters before dumping
-            data.
+            The installer does not have a Windows code signing certificate. Get
+            it only from the links on this page or from GitHub Releases.
           </p>
-        </div>
-        <div class="feature-card" data-reveal>
-          <h3>Threaded Key Search</h3>
+        </details>
+        <details>
+          <summary>Why do I see few keys on a server with a password?</summary>
           <p>
-            Responsive, threaded searches keep large datasets snappy and
-            interactive.
+            Memcached cannot list keys on authenticated connections. MemGUI
+            shows the ones you created or opened with it.
           </p>
-        </div>
-        <div class="feature-card" data-reveal>
-          <h3>SSH + SASL Connections</h3>
+        </details>
+        <details>
+          <summary>Can I use it at work?</summary>
           <p>
-            Connect securely with SSH tunnels and SASL authentication when
-            required.
+            The license allows personal, educational and non-commercial research
+            use. Commercial use is not allowed. See the
+            <a href="https://github.com/lucassm02/memgui/blob/main/LICENCE.md"
+              >license</a
+            >.
           </p>
-        </div>
-        <div class="feature-card" data-reveal>
-          <h3>Encrypted Storage</h3>
-          <p>Protect local data and SSH secrets with storage encryption.</p>
-        </div>
-        <div class="feature-card" data-reveal>
-          <h3>Dump Import/Export</h3>
-          <p>Export dumps for backup and import data back into a server.</p>
-        </div>
-        <div class="feature-card" data-reveal>
-          <h3>Bulk Key Cleanup</h3>
+        </details>
+        <details>
+          <summary>Where do I report a bug or ask for a feature?</summary>
           <p>
-            Remove all keys on the current server in one action, with clear
-            confirmations.
+            Open an
+            <a href="https://github.com/lucassm02/memgui/issues"
+              >issue on GitHub</a
+            >. The
+            <a
+              href="https://github.com/lucassm02/memgui/blob/main/docs/guide.md"
+              >usage guide</a
+            >
+            covers every feature.
           </p>
-        </div>
-        <div class="feature-card" data-reveal>
-          <h3>Server Insights</h3>
-          <p>Track key counts, uptime, memory usage, and cache metrics.</p>
-        </div>
-        <div class="feature-card" data-reveal>
-          <h3>Multi-language UI</h3>
-          <p>
-            Use Portuguese (Brazil), English, and other locales with fallback
-            language support.
-          </p>
-        </div>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>&copy; 2026 MemGUI</span>
+        <a href="https://github.com/lucassm02/memgui">GitHub</a>
+        <a href="https://github.com/lucassm02/memgui/blob/main/LICENCE.md"
+          >License</a
+        >
+        <a href="#top">Back to top</a>
       </div>
-    </section>
-
-    <!-- DOWNLOAD SECTION -->
-    <section id="download" data-reveal>
-      <h2>Download</h2>
-      <p>
-        Ready to streamline your Memcached workflow? Get the latest
-        release from our
-        <a href="https://github.com/lucassm02/memgui/releases/latest" target="_blank">GitHub Releases</a>. Latest
-        release:
-        <a href="https://github.com/lucassm02/memgui/releases/tag/v1.3.1" target="_blank">v1.3.1</a>
-        with the new search DSL, query history, and threaded key search.
-      </p>
-      <ul>
-        <li>
-          <strong>Portable (Unpacked)</strong>: unzip and run, no install
-          required.
-        </li>
-        <li>
-          <strong>Setup (Installer)</strong>: guided setup for a seamless
-          install.
-        </li>
-      </ul>
-      <div class="release-meta">
-        <span class="tag">v1.3.1</span>
-        <span class="tag">pt-BR / en</span>
-      </div>
-      <a class="download-button" href="https://github.com/lucassm02/memgui/releases/latest" target="_blank" data-reveal>
-        Download 1.3.1
-      </a>
-    </section>
-
-    <!-- EXAMPLE / SCREENSHOT SECTION -->
-    <section id="example" data-reveal>
-      <h2>Example</h2>
-      <p>
-        Dive into our intuitive interface. Below is a snapshot of the MemGUI
-        home dashboard, connection guide, key list, and connection management.
-      </p>
-      <div class="screenshot" data-reveal>
-        <img src="https://raw.githubusercontent.com/lucassm02/memgui/main/docs/screenshots/home.png"
-          alt="MemGUI Screenshot - Home" />
-      </div>
-
-      <div class="screenshot" data-reveal>
-        <img src="https://raw.githubusercontent.com/lucassm02/memgui/main/docs/screenshots/connection-guide.png"
-          alt="MemGUI Screenshot - Connection guide" />
-      </div>
-
-      <div class="screenshot" data-reveal>
-        <img src="https://raw.githubusercontent.com/lucassm02/memgui/main/docs/screenshots/keys.png"
-          alt="MemGUI Screenshot - Key list" />
-      </div>
-
-      <div class="screenshot" data-reveal>
-        <img src="https://raw.githubusercontent.com/lucassm02/memgui/main/docs/screenshots/management.png"
-          alt="MemGUI Screenshot - Connection management" />
-      </div>
-    </section>
-
-    <!-- INSTALLATION SECTION -->
-    <section id="installation" data-reveal>
-      <h2>Installation</h2>
-      <p>
-        Whether you opt for the portable version or the setup wizard, you will
-        be running MemGUI in just a few clicks:
-      </p>
-      <ul>
-        <li>Download your preferred package.</li>
-        <li>Unpack or run the installer.</li>
-        <li>Launch MemGUI and connect to your Memcached servers.</li>
-      </ul>
-      <p>
-        Need more help? Check out the README and our Wiki on GitHub for
-        detailed steps and troubleshooting tips.
-      </p>
-    </section>
-
-    <!-- LICENSE SECTION -->
-    <section id="license" data-reveal>
-      <h2>License</h2>
-      <p>
-        This project is distributed under a
-        <strong>Non-Commercial Use Only License</strong>. You are granted a
-        limited, non-exclusive, and non-transferable license to use this
-        software for personal, educational, or non-commercial research
-        purposes only. Commercial use - including selling, offering paid
-        services, or integrating this software into commercial products - is
-        strictly prohibited. For complete details, see our
-        <a href="https://github.com/lucassm02/memgui/blob/main/LICENCE.md" target="_blank">LICENSE</a>
-        file.
-      </p>
-    </section>
-
-    <!-- CONTACT SECTION -->
-    <section id="contact" data-reveal>
-      <h2>Contact</h2>
-      <p>
-        Have questions or suggestions? Interested in contributing to
-        <strong>MemGUI</strong>? We would love to hear from you! Please visit:
-      </p>
-      <p>
-        <a href="https://github.com/lucassm02/memgui" target="_blank">Our GitHub Repository</a>
-      </p>
-      <p>
-        Or open an
-        <a href="https://github.com/lucassm02/memgui/issues" target="_blank">issue on GitHub</a>
-        to report bugs or request new features.
-      </p>
-    </section>
-  </main>
-
-  <!-- FOOTER -->
-  <footer>
-    <p>&copy; 2026 MemGUI. All Rights Reserved.</p>
-    <p>
-      <a href="https://github.com/lucassm02/memgui" target="_blank">View on GitHub</a>
-      |
-      <a href="#top">Back to Top</a>
-    </p>
-  </footer>
-  <script src="script.js"></script>
-</body>
-
+    </footer>
+  </body>
 </html>

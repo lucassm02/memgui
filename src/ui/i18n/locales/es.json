@@ -29,7 +29,9 @@
   "header": {
     "back": "Volver",
     "stats": "Gestión",
-    "disconnect": "Desconectar"
+    "disconnect": "Desconectar",
+    "connected": "conectado",
+    "theme": "Cambiar tema"
   },
   "connectionHome": {
     "welcomeTitle": "Bienvenido a MemGUI",
@@ -42,7 +44,9 @@
   "connectionList": {
     "title": "Conexiones",
     "empty": "No se encontraron conexiones",
-    "edit": "Editar conexión"
+    "edit": "Editar conexión",
+    "deleteTitle": "¿Eliminar conexión?",
+    "deleteMessage": "¿Quitar \"{{name}}\" de las conexiones guardadas?"
   },
   "connectionModal": {
     "title": "Nueva conexión",
@@ -96,7 +100,8 @@
     "sshHostKeyMismatchTitle": "La clave del host SSH cambió",
     "sshHostKeyMismatchMessage": "La clave del host SSH ha cambiado. Esperada: {{expected}}. Recibida: {{fingerprint}}. ¿Confiar en la nueva clave?",
     "sshHostKeyConfirm": "Confiar",
-    "sshHostKeyCancel": "Cancelar"
+    "sshHostKeyCancel": "Cancelar",
+    "retry": "Reintentar"
   },
   "setupGuide": {
     "title": "Guía de configuración",
@@ -176,7 +181,18 @@
       "confirm": "Sí, limpiar todo",
       "cancel": "Cancelar"
     },
-    "flushSuccess": "Todas las claves se han eliminado correctamente."
+    "flushSuccess": "Todas las claves se han eliminado correctamente.",
+    "on": "activado",
+    "off": "desactivado",
+    "noExpiration": "sin expirar",
+    "noResults": "La consulta no devolvió claves.",
+    "clearQuery": "Limpiar consulta",
+    "edit": "Editar",
+    "copy": "Copiar",
+    "deleteTitle": "¿Eliminar clave?",
+    "deleteMessage": "\"{{key}}\" se eliminará del servidor. No se puede deshacer.",
+    "binaryWarning": "Valor binario: editarlo o copiarlo como texto lo dañaría.",
+    "truncated": "El listado se detiene en {{limit}} claves: pueden faltar algunas."
   },
   "savedQueries": {
     "saveButton": "Save query",
@@ -322,7 +338,8 @@
     "items": "Elementos",
     "batch": "Lote",
     "cancel": "Cancelar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "dropFile": "Suelta el dump aquí o selecciona un archivo"
   },
   "storageSecurity": {
     "title": "Seguridad de la app",
@@ -349,7 +366,9 @@
       "enabled": "Cifrado habilitado.",
       "disabled": "Cifrado deshabilitado.",
       "unlocked": "Almacenamiento desbloqueado."
-    }
+    },
+    "localEncrypted": "Datos locales cifrados",
+    "localPlain": "Datos locales sin cifrar"
   },
   "loadingModal": {
     "loading": "Cargando..."
@@ -400,5 +419,19 @@
     "editKey": "Error al editar clave.",
     "deleteKey": "Error al eliminar clave.",
     "flushKeys": "Error al limpiar claves."
+  },
+  "nav": {
+    "keys": "Claves"
+  },
+  "palette": {
+    "placeholder": "Ir a conexión, clave o acción",
+    "searchKeys": "Buscar claves que contienen \"{{text}}\"",
+    "empty": "No se encontró nada"
+  },
+  "keyModal": {
+    "format": "Formatear",
+    "validJson": "JSON válido",
+    "invalidJson": "JSON no válido",
+    "sizeWarning": "Cerca o por encima de 1 MB, el límite predeterminado del servidor. Si rechaza el valor, se borra el actual."
   }
 }

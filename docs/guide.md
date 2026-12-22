@@ -16,8 +16,8 @@ MemGUI is the best Memcached GUI on the market, a desktop app for advanced Memca
 - Memcached key management (create, edit JSON or text, delete, inspect)
 - Dump import/export for backup and migration
 - Dump export with query filtering and preflight total count
-- SSH connections with host key verification (v1.2.0)
-- Storage encryption for local data and SSH secrets (v1.2.0)
+- SSH connections with host key verification
+- Storage encryption for local data and SSH secrets
 - Bulk delete with confirmation for safe cleanup
 - Server-side key search with regex or plain text filters
 - Built-in key indexing with stale key pruning
@@ -28,12 +28,10 @@ MemGUI is the best Memcached GUI on the market, a desktop app for advanced Memca
 - Update notices and auto-update availability for desktop builds
 - Multi-language UI with a persistent language selector
 
-Note: SSH connections, storage encryption, and dump import/export are available in v1.2.0.
-
 ## Install and Launch
 
 1. Download the latest build from <https://github.com/lucassm02/memgui/releases>
-2. Choose portable (unpacked) or installer
+2. Choose the installer (Windows), the deb (Debian and Ubuntu) or the AppImage (other Linux)
 3. Launch MemGUI and add your Memcached connection
 
 ## Connect to a Memcached Server
@@ -43,7 +41,7 @@ Note: SSH connections, storage encryption, and dump import/export are available 
 - If required, enable SASL and provide username and password.
 - Save and connect.
 
-## SSH Connections (v1.2.0)
+## SSH Connections
 
 - Enable "Connect via SSH" in the connection form.
 - Enter the SSH host, port (default 22), and username.
@@ -51,7 +49,7 @@ Note: SSH connections, storage encryption, and dump import/export are available 
 - Confirm the host fingerprint when prompted.
 - Enable storage encryption to save SSH secrets.
 
-## Storage Encryption (v1.2.0)
+## Storage Encryption
 
 - Open the Storage Security panel in the connections screen.
 - Enable encryption and set a password to protect local data.
@@ -64,7 +62,7 @@ Note: SSH connections, storage encryption, and dump import/export are available 
 - Edit keys inline and save changes.
 - Delete keys individually when needed.
 
-## Import and Export (Dump) (v1.2.0)
+## Import and Export (Dump)
 
 - In the key list, choose Export Dump to back up keys.
 - Export runs in batches to avoid server overload.
@@ -141,7 +139,11 @@ Notes:
 
 - Desktop builds surface update notices inside the UI.
 - Auto-update availability is shown when a new release is ready.
-- Pre-release builds (like v1.2.0) are listed on GitHub Releases.
+- Pre-release builds are listed on GitHub Releases and are not offered by the auto-update.
+
+## Quick Search
+
+- Press Ctrl K anywhere to go to a connection, a key or an action.
 
 ## Language and Localization
 
@@ -163,6 +165,8 @@ Notes:
 ![Connection management](./screenshots/management.png)
 ![Storage security](./screenshots/app-security.png)
 ![Key list](./screenshots/keys.png)
+![Key list in the light theme](./screenshots/keys-light.png)
+![Quick search](./screenshots/command-palette.png)
 ![New key](./screenshots/new-key.png)
 ![Dump import](./screenshots/import.png)
 ![Dump export](./screenshots/export.png)

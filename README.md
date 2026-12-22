@@ -1,7 +1,10 @@
 # MemGUI - Memcached GUI Client
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/lucassm02/memgui/main/asset/images/logo-white.svg" alt="MemGUI Memcached GUI client logo" width="160" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="asset/images/logo-white.svg" />
+    <img src="asset/images/logo.svg" alt="MemGUI logo" width="140" />
+  </picture>
 </p>
 
 [![Latest Release](https://img.shields.io/github/v/release/lucassm02/memgui?color=blue&label=Download)](https://github.com/lucassm02/memgui/releases)
@@ -11,13 +14,15 @@ Website: <https://lucassm02.github.io/memgui/>
 
 MemGUI is a desktop GUI client for Memcached. Manage keys, monitor stats, run bulk operations, and use a custom search DSL with query history to move fast across local, staging, or production servers. Connect securely with SASL or SSH without the CLI.
 
-## Latest Release Highlights (v1.3.1)
+![Key list filtered by a query, with a JSON value open](docs/screenshots/keys.png)
 
-- Custom search DSL with extensions and export filtering
-- Query history for quick reuse of searches
-- Threaded key search for faster, responsive results
-- Help button and connection reactivation flow
-- Fallback language support and translation fixes
+## What's new in 2.0
+
+- Rewritten in Rust with Tauri: the Windows installer went from 92 MB to 5 MB
+- New interface with a sidebar, a details panel, and light and dark themes
+- Username and password (SASL) work for listing, reading and writing keys
+- Quick search with Ctrl K for connections, keys and actions
+- Saved connections from 1.x are kept
 
 ## Memcached GUI Client Features
 
@@ -40,7 +45,7 @@ MemGUI is a desktop GUI client for Memcached. Manage keys, monitor stats, run bu
 ## Quick Start
 
 1. Download the latest build from <https://github.com/lucassm02/memgui/releases>
-2. Choose portable (unpacked) or installer
+2. Choose the installer (Windows), the AppImage or the deb (Linux)
 3. Launch MemGUI and add your Memcached connection
 4. Manage keys, search, and monitor stats in the GUI
 
@@ -53,7 +58,11 @@ MemGUI is a desktop GUI client for Memcached. Manage keys, monitor stats, run bu
 
 Get the latest build from the Releases page: <https://github.com/lucassm02/memgui/releases>
 
-Release v1.3.1 adds a custom search DSL, query history, threaded key search, and export filtering.
+| System            | File                              |
+| ----------------- | --------------------------------- |
+| Windows           | `MemGUI_<version>_x64-setup.exe`  |
+| Debian and Ubuntu | `MemGUI_<version>_amd64.deb`      |
+| Other Linux       | `MemGUI_<version>_amd64.AppImage` |
 
 ## Contributing
 

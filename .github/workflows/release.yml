@@ -4,47 +4,80 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  # Creates a draft: nothing reaches the users until it is published on GitHub.
   build:
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ${{ matrix.os }}
+    needs: ci
+    permissions:
+      contents: write
     strategy:
-      fail-fast: false
+      # One at a time: both jobs edit the same release and its latest.json.
+      max-parallel: 1
       matrix:
-        os: [windows-latest, ubuntu-latest]
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # The oldest Ubuntu, so the packages also run on older distributions.
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - name: Read the version and its notes
+        id: release
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but package.json has $version"
+            exit 1
+          fi
+          {
+            echo "notes<<END_OF_NOTES"
+            # A release candidate uses the notes of the final version.
+            awk -v heading="## [${version%%-*}]" '
+              /^## / { found = index($0, heading) == 1; next }
+              found' CHANGELOG.md
+            echo "END_OF_NOTES"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: yarn
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: Swatinem/rust-cache@v2
         with:
-          python-version: "3.11"
-      - name: Enable Corepack
-        run: corepack enable
-      - name: Use Yarn 1
-        run: corepack prepare yarn@1.22.22 --activate
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
-      - name: Install Linux packaging deps
-        if: matrix.os == 'ubuntu-latest'
+          workspaces: src-tauri
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libarchive-tools
-      - name: Build and publish (Linux)
-        if: matrix.os == 'ubuntu-latest'
-        run: yarn build:all --publish=always --linux AppImage deb
-      - name: Build and publish (Windows)
-        if: matrix.os == 'windows-latest'
-        run: yarn build:all --publish=always
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils
+      - run: yarn install --frozen-lockfile
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: ${{ github.ref_name }}
+          releaseBody: ${{ steps.release.outputs.notes }}
+          releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          args: --config src-tauri/tauri.release.conf.json
+
+  # MemGUI 1.x only finds this version through these two files.
+  electron-update-files:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release download "$GITHUB_REF_NAME" --dir packages \
+            --pattern '*.exe' --pattern '*.deb' --pattern '*.AppImage'
+          .github/electron-update-files.sh "${GITHUB_REF_NAME#v}" packages
+          gh release upload "$GITHUB_REF_NAME" packages/latest.yml packages/latest-linux.yml

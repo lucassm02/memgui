@@ -1,77 +1,139 @@
-import { ShieldCheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import StorageSecurityPanel from "./StorageSecurityPanel";
-import { useDarkMode, useElectron } from "@/ui/hooks";
-import { toneButton } from "@/ui/utils/buttonTone";
+import Modal from "./Modal";
+import { useModal, useStorage } from "@/ui/hooks";
 
 type StorageSecurityModalProps = {
   isOpen: boolean;
   onClose: () => void;
 };
 
+const StorageSecurityForm = ({ onClose }: { onClose: () => void }) => {
+  const { showAlert, showConfirm, showLoading, dismissLoading } = useModal();
+  const { encryptionEnabled, enableEncryption, disableEncryption } =
+    useStorage();
+  const { t } = useTranslation();
+
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+
+  const resetFields = () => {
+    setPassword("");
+    setConfirm("");
+  };
+
+  const handleEnable = async () => {
+    if (!password) {
+      showAlert(t("storageSecurity.errors.passwordRequired"), "warning");
+      return;
+    }
+
+    if (password !== confirm) {
+      showAlert(t("storageSecurity.errors.passwordMismatch"), "warning");
+      return;
+    }
+
+    showLoading();
+    const ok = await enableEncryption(password);
+    dismissLoading();
+
+    if (!ok) {
+      showAlert(t("storageSecurity.errors.enableFailed"), "error");
+      return;
+    }
+
+    resetFields();
+    showAlert(t("storageSecurity.success.enabled"), "success");
+  };
+
+  const handleDisable = async () => {
+    if (!password) {
+      showAlert(t("storageSecurity.errors.passwordRequired"), "warning");
+      return;
+    }
+
+    showConfirm({
+      message: t("storageSecurity.disableConfirm"),
+      type: "warning",
+      confirmLabel: t("storageSecurity.disableButton"),
+      onConfirm: async () => {
+        showLoading();
+        const ok = await disableEncryption(password);
+        dismissLoading();
+        if (!ok) {
+          showAlert(t("storageSecurity.errors.disableFailed"), "error");
+          return;
+        }
+        resetFields();
+        showAlert(t("storageSecurity.success.disabled"), "success");
+      }
+    });
+  };
+
+  const passwordField = (
+    label: string,
+    value: string,
+    onChange: (value: string) => void
+  ) => (
+    <label className="field">
+      {t(`storageSecurity.${label}Label`)}
+      <input
+        type="password"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={t(`storageSecurity.${label}Placeholder`)}
+        className="input"
+      />
+    </label>
+  );
+
+  return (
+    <Modal
+      title={t("storageSecurity.title")}
+      onClose={onClose}
+      width="max-w-md"
+      onSubmit={(event) => {
+        event.preventDefault();
+        // The dialog opens from other forms: React would also submit them.
+        event.stopPropagation();
+        void (encryptionEnabled ? handleDisable() : handleEnable());
+      }}
+      footer={
+        <>
+          <button type="button" onClick={onClose} className="btn btn-ghost">
+            {t("common.cancel")}
+          </button>
+          <button
+            type="submit"
+            className={`btn ${encryptionEnabled ? "btn-danger" : "btn-primary"}`}
+          >
+            {t(
+              encryptionEnabled
+                ? "storageSecurity.disableButton"
+                : "storageSecurity.enableButton"
+            )}
+          </button>
+        </>
+      }
+    >
+      {encryptionEnabled ? (
+        <p className="text-ok">● {t("storageSecurity.statusEnabled")}</p>
+      ) : null}
+      <p className="leading-5 text-muted">
+        {t("storageSecurity.description")}{" "}
+        {encryptionEnabled ? null : t("storageSecurity.sshInfo")}
+      </p>
+      {passwordField("password", password, setPassword)}
+      {encryptionEnabled ? null : passwordField("confirm", confirm, setConfirm)}
+    </Modal>
+  );
+};
+
 const StorageSecurityModal = ({
   isOpen,
   onClose
-}: StorageSecurityModalProps) => {
-  const { darkMode } = useDarkMode();
-  const { enabled: electronEnabled } = useElectron();
-  const { t } = useTranslation();
-
-  if (!isOpen) {
-    return null;
-  }
-
-  return (
-    <div
-      className={`fixed ${
-        electronEnabled ? "top-10 left-0 right-0 bottom-0" : "inset-0"
-      } flex items-center justify-center bg-black/50 backdrop-blur-sm z-50`}
-    >
-      <div
-        className={`p-5 rounded-lg shadow-lg w-[90%] max-w-md border transition-all max-h-[90vh] overflow-y-auto
-          ${darkMode ? "bg-gray-800 text-white border-gray-700" : "bg-white text-gray-900 border-gray-300"}`}
-      >
-        <div
-          className={`flex justify-between items-center border-b pb-3 ${darkMode ? "border-gray-700" : "border-gray-300"}`}
-        >
-          <div className="flex items-center gap-2">
-            <ShieldCheckIcon className="w-6 h-6 text-emerald-400" />
-            <h2 className="text-lg font-medium">
-              {t("storageSecurity.title")}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className={`${toneButton("neutral", darkMode, "icon")} !p-1`}
-            aria-label={t("common.close")}
-          >
-            <XMarkIcon className="w-5 h-5" />
-          </button>
-        </div>
-        <p
-          className={`mt-4 text-sm ${
-            darkMode ? "text-gray-300" : "text-gray-600"
-          }`}
-        >
-          {t("storageSecurity.sshInfo")}
-        </p>
-        <div className="mt-4">
-          <StorageSecurityPanel showHeader={false} variant="plain" />
-        </div>
-        <div className="mt-5">
-          <button
-            type="button"
-            onClick={onClose}
-            className={`${toneButton("neutral", darkMode)} w-full justify-center`}
-          >
-            {t("common.cancel")}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
+}: StorageSecurityModalProps) =>
+  isOpen ? <StorageSecurityForm onClose={onClose} /> : null;
 
 export default StorageSecurityModal;

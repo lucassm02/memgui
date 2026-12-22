@@ -29,7 +29,9 @@
   "header": {
     "back": "뒤로",
     "stats": "관리",
-    "disconnect": "연결 해제"
+    "disconnect": "연결 해제",
+    "connected": "연결됨",
+    "theme": "테마 전환"
   },
   "connectionHome": {
     "welcomeTitle": "MemGUI에 오신 것을 환영합니다",
@@ -42,7 +44,9 @@
   "connectionList": {
     "title": "연결",
     "empty": "연결이 없습니다",
-    "edit": "연결 편집"
+    "edit": "연결 편집",
+    "deleteTitle": "연결을 삭제할까요?",
+    "deleteMessage": "저장된 연결에서 \"{{name}}\"을(를) 제거할까요?"
   },
   "connectionModal": {
     "title": "새 연결",
@@ -96,7 +100,8 @@
     "sshHostKeyMismatchTitle": "SSH 호스트 키 변경됨",
     "sshHostKeyMismatchMessage": "SSH 호스트 키가 변경되었습니다. 예상: {{expected}}. 수신: {{fingerprint}}. 새 키를 신뢰하시겠습니까?",
     "sshHostKeyConfirm": "신뢰",
-    "sshHostKeyCancel": "취소"
+    "sshHostKeyCancel": "취소",
+    "retry": "다시 시도"
   },
   "setupGuide": {
     "title": "설정 가이드",
@@ -176,7 +181,18 @@
       "confirm": "예, 모두 지우기",
       "cancel": "취소"
     },
-    "flushSuccess": "모든 키를 성공적으로 삭제했습니다."
+    "flushSuccess": "모든 키를 성공적으로 삭제했습니다.",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "noExpiration": "만료 없음",
+    "noResults": "쿼리 결과에 키가 없습니다.",
+    "clearQuery": "쿼리 지우기",
+    "edit": "편집",
+    "copy": "복사",
+    "deleteTitle": "키를 삭제할까요?",
+    "deleteMessage": "\"{{key}}\"이(가) 서버에서 삭제됩니다. 되돌릴 수 없습니다.",
+    "binaryWarning": "바이너리 값: 텍스트로 편집하거나 복사하면 손상됩니다.",
+    "truncated": "목록은 {{limit}}개 키까지만 표시되어 일부가 빠질 수 있습니다."
   },
   "savedQueries": {
     "saveButton": "Save query",
@@ -322,7 +338,8 @@
     "items": "항목",
     "batch": "배치",
     "cancel": "취소",
-    "close": "닫기"
+    "close": "닫기",
+    "dropFile": "덤프를 여기에 놓거나 파일을 선택하세요"
   },
   "storageSecurity": {
     "sshInfo": "SSH를 사용하려면 MemGUI가 자격 증명을 로컬에 저장해야 합니다. 암호화가 이를 보호합니다.",
@@ -349,7 +366,9 @@
       "enabled": "암호화가 활성화되었습니다.",
       "disabled": "암호화가 비활성화되었습니다.",
       "unlocked": "스토리지가 잠금 해제되었습니다."
-    }
+    },
+    "localEncrypted": "로컬 데이터 암호화됨",
+    "localPlain": "로컬 데이터 암호화 안 됨"
   },
   "loadingModal": {
     "loading": "불러오는 중..."
@@ -400,5 +419,19 @@
     "editKey": "키 편집에 실패했습니다.",
     "deleteKey": "키 삭제에 실패했습니다.",
     "flushKeys": "키 삭제에 실패했습니다."
+  },
+  "nav": {
+    "keys": "키"
+  },
+  "palette": {
+    "placeholder": "연결, 키 또는 작업으로 이동",
+    "searchKeys": "\"{{text}}\"이(가) 포함된 키 검색",
+    "empty": "찾은 항목 없음"
+  },
+  "keyModal": {
+    "format": "서식 지정",
+    "validJson": "유효한 JSON",
+    "invalidJson": "유효하지 않은 JSON",
+    "sizeWarning": "서버 기본 한도인 1MB에 가깝거나 초과합니다. 서버가 거부하면 현재 값이 삭제됩니다."
   }
 }

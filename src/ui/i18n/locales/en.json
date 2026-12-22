@@ -29,7 +29,9 @@
   "header": {
     "back": "Back",
     "stats": "Management",
-    "disconnect": "Disconnect"
+    "disconnect": "Disconnect",
+    "connected": "connected",
+    "theme": "Switch theme"
   },
   "connectionHome": {
     "welcomeTitle": "Welcome to MemGUI",
@@ -42,7 +44,9 @@
   "connectionList": {
     "title": "Connections",
     "empty": "No connections found",
-    "edit": "Edit connection"
+    "edit": "Edit connection",
+    "deleteTitle": "Delete connection?",
+    "deleteMessage": "Remove \"{{name}}\" from the saved connections?"
   },
   "connectionModal": {
     "title": "New Connection",
@@ -96,7 +100,8 @@
     "sshHostKeyMismatchTitle": "SSH host key changed",
     "sshHostKeyMismatchMessage": "The SSH host key has changed. Expected: {{expected}}. Received: {{fingerprint}}. Trust the new key?",
     "sshHostKeyConfirm": "Trust",
-    "sshHostKeyCancel": "Cancel"
+    "sshHostKeyCancel": "Cancel",
+    "retry": "Try again"
   },
   "setupGuide": {
     "title": "Setup Guide",
@@ -176,7 +181,18 @@
       "confirm": "Yes, clear all",
       "cancel": "Cancel"
     },
-    "flushSuccess": "All keys were cleared successfully."
+    "flushSuccess": "All keys were cleared successfully.",
+    "on": "on",
+    "off": "off",
+    "noExpiration": "no expiry",
+    "noResults": "The query returned no keys.",
+    "clearQuery": "Clear query",
+    "edit": "Edit",
+    "copy": "Copy",
+    "deleteTitle": "Delete key?",
+    "deleteMessage": "\"{{key}}\" will be removed from the server. This cannot be undone.",
+    "binaryWarning": "Binary value: editing or copying it as text would corrupt it.",
+    "truncated": "Listing stops at {{limit}} keys: some may be missing."
   },
   "savedQueries": {
     "saveButton": "Save query",
@@ -322,7 +338,8 @@
     "items": "Items",
     "batch": "Batch",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "dropFile": "Drop the dump here or select a file"
   },
   "storageSecurity": {
     "title": "App Security",
@@ -349,7 +366,9 @@
       "enabled": "Encryption enabled.",
       "disabled": "Encryption disabled.",
       "unlocked": "Storage unlocked."
-    }
+    },
+    "localEncrypted": "Local data encrypted",
+    "localPlain": "Local data not encrypted"
   },
   "loadingModal": {
     "loading": "Loading..."
@@ -400,5 +419,19 @@
     "editKey": "Failed to edit key.",
     "deleteKey": "Failed to delete key.",
     "flushKeys": "Failed to clear keys."
+  },
+  "nav": {
+    "keys": "Keys"
+  },
+  "palette": {
+    "placeholder": "Go to connection, key or action",
+    "searchKeys": "Search keys containing \"{{text}}\"",
+    "empty": "Nothing found"
+  },
+  "keyModal": {
+    "format": "Format",
+    "validJson": "Valid JSON",
+    "invalidJson": "Invalid JSON",
+    "sizeWarning": "Close to or above 1 MB, the default limit of the server. If it refuses the value, the current one is deleted."
   }
 }

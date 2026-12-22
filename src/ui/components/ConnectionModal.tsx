@@ -1,26 +1,20 @@
 import {
-  XMarkIcon,
-  ServerIcon,
-  ChevronRightIcon
-} from "@heroicons/react/24/outline";
-import { useState, ChangeEvent, FormEvent, useEffect, useRef } from "react";
+  ChangeEvent,
+  FormEvent,
+  InputHTMLAttributes,
+  useEffect,
+  useRef,
+  useState
+} from "react";
 import { useTranslation, Trans } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
-import { useDarkMode } from "../hooks/useDarkMode";
-import { useElectron } from "../hooks/useElectron";
+import { useConnections } from "../hooks/useConnections";
 import { useModal } from "../hooks/useModal";
 import { useStorage } from "../hooks/useStorage";
-import { toneButton } from "../utils/buttonTone";
+import Modal from "./Modal";
 import StorageSecurityModal from "./StorageSecurityModal";
 import { Connection } from "@/ui/contexts";
-
-type Props = {
-  onSubmit: (
-    connection: Connection,
-    options: { isEditing: boolean; previousConnection?: Connection | null }
-  ) => void;
-  onTest: (connection: Omit<Connection, "id">) => Promise<boolean>;
-};
 
 const defaultForm = {
   name: "",
@@ -40,7 +34,7 @@ const defaultForm = {
   sshHostKeyFingerprint: ""
 };
 
-const ConnectionModal = ({ onSubmit, onTest }: Props) => {
+const ConnectionModal = () => {
   const {
     connectionModalIsOpen,
     closeConnectionModal,
@@ -48,19 +42,21 @@ const ConnectionModal = ({ onSubmit, onTest }: Props) => {
     isEditingConnection,
     showAlert
   } = useModal();
-  const { darkMode } = useDarkMode();
-  const { enabled: electronEnabled } = useElectron();
+  const {
+    handleConnect,
+    handleEditConnection,
+    handleTestConnection: onTest
+  } = useConnections();
+  const navigate = useNavigate();
   const { encryptionEnabled } = useStorage();
   const { t } = useTranslation();
 
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [formData, setFormData] = useState(defaultForm);
   const [isTesting, setIsTesting] = useState(false);
   const [sshPrivateKeyFileName, setSshPrivateKeyFileName] = useState("");
   const [storageSecurityModalOpen, setStorageSecurityModalOpen] =
     useState(false);
   const [pendingSshEnable, setPendingSshEnable] = useState(false);
-  const formRef = useRef<HTMLFormElement | null>(null);
   const sshPrivateKeyInputRef = useRef<HTMLInputElement | null>(null);
   const openStorageSecurityModal = (enableAfterUnlock: boolean) => {
     setPendingSshEnable(enableAfterUnlock);
@@ -154,19 +150,11 @@ const ConnectionModal = ({ onSubmit, onTest }: Props) => {
         sshHostKeyFingerprint: sshConfig?.hostKeyFingerprint ?? ""
       });
       setSshPrivateKeyFileName("");
-      setShowAdvanced(
-        !!(
-          authEnabled ||
-          connectionToEdit.timeout !== defaultForm.timeout ||
-          sshConfig
-        )
-      );
       return;
     }
 
     if (connectionModalIsOpen && !connectionToEdit) {
       setFormData(defaultForm);
-      setShowAdvanced(false);
       setSshPrivateKeyFileName("");
     }
   }, [connectionModalIsOpen, connectionToEdit]);
@@ -263,9 +251,8 @@ const ConnectionModal = ({ onSubmit, onTest }: Props) => {
     }));
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (formRef.current && !formRef.current.reportValidity()) return;
     if (formData.sshEnabled && !encryptionEnabled) {
       openStorageSecurityModal(false);
       return;
@@ -278,16 +265,23 @@ const ConnectionModal = ({ onSubmit, onTest }: Props) => {
       showAlert(t("connectionModal.sshAuthRequired"), "error");
       return;
     }
-    onSubmit(
-      { ...buildConnectionPayload(), id: connectionToEdit?.id ?? "" },
-      { isEditing: isEditingConnection, previousConnection: connectionToEdit }
-    );
-    closeConnectionModal();
+    if (isEditingConnection && connectionToEdit) {
+      handleEditConnection(
+        { ...buildConnectionPayload(), id: "" },
+        connectionToEdit
+      );
+      closeConnectionModal();
+      return;
+    }
+    // Stays open on failure, so what was typed is not lost.
+    if (await handleConnect(buildConnectionPayload())) {
+      closeConnectionModal();
+      navigate("/panel");
+    }
   };
 
-  const handleTestConnection = async () => {
-    if (isTesting) return;
-    if (formRef.current && !formRef.current.reportValidity()) return;
+  const handleTestConnection = async (form: HTMLFormElement | null) => {
+    if (isTesting || !form?.reportValidity()) return;
     if (formData.sshEnabled && !encryptionEnabled) {
       openStorageSecurityModal(false);
       return;
@@ -311,414 +305,208 @@ const ConnectionModal = ({ onSubmit, onTest }: Props) => {
 
   if (!connectionModalIsOpen) return null;
 
-  const hostLabel = t("connectionModal.fields.address");
-  const hostPlaceholder = t("connectionModal.fields.hostPlaceholder");
-  const memcachedPortLabel = t("connectionModal.fields.port");
+  const textField = (
+    name: keyof typeof defaultForm,
+    label: string,
+    props: InputHTMLAttributes<HTMLInputElement> = {},
+    className = "flex-1"
+  ) => (
+    <label className={`field ${className}`}>
+      {t(`connectionModal.fields.${label}`)}
+      <input
+        type="text"
+        name={name}
+        spellCheck={false}
+        value={String(formData[name])}
+        onChange={handleChange}
+        className="input"
+        {...props}
+      />
+    </label>
+  );
+  const portProps = { type: "number", min: 1, max: 65535, required: true };
 
   return (
     <>
-      <div
-        className={`fixed ${
-          electronEnabled ? "top-10 left-0 right-0 bottom-0" : "inset-0"
-        } flex items-center justify-center bg-black/50 backdrop-blur-sm z-50`}
-      >
-        <div
-          className={`p-5 rounded-lg shadow-lg w-[90%] max-w-md border transition-all max-h-[90vh] overflow-y-auto
-          ${darkMode ? "bg-gray-800 text-white border-gray-700" : "bg-white text-gray-900 border-gray-300"}`}
-        >
-          <div
-            className={`flex justify-between items-center border-b pb-3 ${darkMode ? "border-gray-700" : "border-gray-300"}`}
-          >
-            <div className="flex items-center gap-2">
-              <ServerIcon className="w-6 h-6 text-blue-400" />
-              <h2 className="text-lg font-medium">
-                {isEditingConnection
-                  ? t("connectionModal.editTitle")
-                  : t("connectionModal.title")}
-              </h2>
-            </div>
+      <Modal
+        title={t(
+          isEditingConnection
+            ? "connectionModal.editTitle"
+            : "connectionModal.title"
+        )}
+        onClose={closeConnectionModal}
+        onSubmit={(event) => void handleSubmit(event)}
+        footer={
+          <>
             <button
-              onClick={closeConnectionModal}
-              className={`${toneButton("neutral", darkMode, "icon")} !p-1`}
-              aria-label={t("common.close")}
+              type="button"
+              onClick={(event) =>
+                void handleTestConnection(event.currentTarget.form)
+              }
+              disabled={isTesting}
+              className="btn mr-auto"
             >
-              <XMarkIcon className="w-5 h-5" />
+              {t(
+                isTesting ? "connectionModal.testing" : "connectionModal.test"
+              )}
             </button>
-          </div>
-
-          <form onSubmit={handleSubmit} ref={formRef}>
-            <div className="mt-4">
-              <label
-                className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-              >
-                {t("connectionModal.fields.name")}:
-              </label>
-              <input
-                type="text"
-                name="name"
-                placeholder={t("connectionModal.fields.namePlaceholder")}
-                value={formData.name}
-                onChange={handleChange}
-                className={`mt-1 w-full p-2 rounded-md border focus:outline-none transition
-                ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                required
-              />
-            </div>
-
-            <div className="mt-4">
-              <div className="flex gap-3">
-                <div className="flex-1">
-                  <label
-                    className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                  >
-                    {hostLabel}:
-                  </label>
-                  <input
-                    type="text"
-                    name="host"
-                    placeholder={hostPlaceholder}
-                    value={formData.host}
-                    onChange={handleChange}
-                    className={`mt-1 w-full p-2 rounded-md border focus:outline-none transition
-                    ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                    required
-                  />
-                </div>
-                <div className="w-24">
-                  <label
-                    className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                  >
-                    {memcachedPortLabel}:
-                  </label>
-                  <input
-                    type="number"
-                    name="port"
-                    aria-label={memcachedPortLabel}
-                    title={memcachedPortLabel}
-                    value={formData.port}
-                    onChange={handleChange}
-                    className={`mt-1 w-full p-2 rounded-md border focus:outline-none transition
-                    ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                    required
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <button
-                type="button"
-                onClick={() => setShowAdvanced(!showAdvanced)}
-                className={`${toneButton("primary", darkMode, "sm")} !px-3`}
-              >
-                <ChevronRightIcon
-                  className={`w-5 h-5 transition-transform ${showAdvanced ? "rotate-90" : ""}`}
-                />
-                {t("connectionModal.fields.options")}
-              </button>
-            </div>
-
-            {showAdvanced && (
-              <>
-                <div className="mt-4 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="authEnabled"
-                      checked={formData.authEnabled}
-                      onChange={handleChange}
-                      className="h-4 w-4"
-                    />
-                    <span
-                      className={`text-sm ${darkMode ? "text-gray-300" : "text-gray-700"}`}
-                    >
-                      {t("connectionModal.fields.authToggle")}
-                    </span>
-                  </div>
-
-                  {formData.authEnabled && (
-                    <div className="space-y-3">
-                      <div>
-                        <label
-                          className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                        >
-                          {t("connectionModal.fields.username")}:
-                        </label>
-                        <input
-                          type="text"
-                          name="username"
-                          placeholder={t(
-                            "connectionModal.fields.usernamePlaceholder"
-                          )}
-                          value={formData.username}
-                          required={formData.authEnabled}
-                          onChange={handleChange}
-                          className={`w-full p-2 rounded-md border focus:outline-none transition
-                  ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                        />
-                      </div>
-                      <div>
-                        <label
-                          className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                        >
-                          {t("connectionModal.fields.password")}:
-                        </label>
-                        <input
-                          type="password"
-                          name="password"
-                          placeholder={t(
-                            "connectionModal.fields.passwordPlaceholder"
-                          )}
-                          value={formData.password}
-                          required={formData.authEnabled}
-                          onChange={handleChange}
-                          className={`w-full p-2 rounded-md border focus:outline-none transition
-                  ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {formData.authEnabled && (
-                    <div
-                      className={`rounded-md border p-3 text-xs ${
-                        darkMode
-                          ? "border-amber-500/40 text-amber-200 bg-amber-500/10"
-                          : "border-amber-300 text-amber-700 bg-amber-50"
-                      }`}
-                    >
-                      <Trans
-                        i18nKey="connectionModal.authNote"
-                        components={{ strong: <strong /> }}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-4 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="sshEnabled"
-                      checked={formData.sshEnabled}
-                      onChange={handleChange}
-                      className="h-4 w-4"
-                    />
-                    <span
-                      className={`text-sm ${darkMode ? "text-gray-300" : "text-gray-700"}`}
-                    >
-                      {t("connectionModal.fields.sshToggle")}
-                    </span>
-                  </div>
-
-                  {formData.sshEnabled && (
-                    <div className="space-y-3">
-                      <div className="flex gap-3">
-                        <div className="flex-1">
-                          <label
-                            className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                          >
-                            {t("connectionModal.fields.sshHost")}:
-                          </label>
-                          <input
-                            type="text"
-                            name="sshHost"
-                            placeholder={t(
-                              "connectionModal.fields.sshHostPlaceholder"
-                            )}
-                            value={formData.sshHost}
-                            required={formData.sshEnabled}
-                            onChange={handleChange}
-                            className={`w-full p-2 rounded-md border focus:outline-none transition
-                  ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                          />
-                        </div>
-                        <div className="w-24">
-                          <label
-                            className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                          >
-                            {t("connectionModal.fields.sshPort")}:
-                          </label>
-                          <input
-                            type="number"
-                            name="sshPort"
-                            value={formData.sshPort}
-                            min={1}
-                            max={65535}
-                            required={formData.sshEnabled}
-                            onChange={handleChange}
-                            className={`w-full p-2 rounded-md border focus:outline-none transition
-                    ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label
-                          className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                        >
-                          {t("connectionModal.fields.sshUsername")}:
-                        </label>
-                        <input
-                          type="text"
-                          name="sshUsername"
-                          placeholder={t(
-                            "connectionModal.fields.sshUsernamePlaceholder"
-                          )}
-                          value={formData.sshUsername}
-                          required={formData.sshEnabled}
-                          onChange={handleChange}
-                          className={`w-full p-2 rounded-md border focus:outline-none transition
-                  ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                        />
-                      </div>
-                      <div>
-                        <label
-                          className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                        >
-                          {t("connectionModal.fields.sshAuthMethod")}:
-                        </label>
-                        <select
-                          name="sshAuthMethod"
-                          value={formData.sshAuthMethod}
-                          onChange={handleChange}
-                          className={`w-full p-2 rounded-md border focus:outline-none transition
-                  ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                        >
-                          <option value="password">
-                            {t("connectionModal.fields.sshAuthMethodPassword")}
-                          </option>
-                          <option value="privateKey">
-                            {t(
-                              "connectionModal.fields.sshAuthMethodPrivateKey"
-                            )}
-                          </option>
-                        </select>
-                      </div>
-                      {formData.sshAuthMethod === "password" ? (
-                        <div>
-                          <label
-                            className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                          >
-                            {t("connectionModal.fields.sshPassword")}:
-                          </label>
-                          <input
-                            type="password"
-                            name="sshPassword"
-                            placeholder={t(
-                              "connectionModal.fields.sshPasswordPlaceholder"
-                            )}
-                            value={formData.sshPassword}
-                            onChange={handleChange}
-                            className={`w-full p-2 rounded-md border focus:outline-none transition
-                    ${darkMode ? "bg-gray-700 text-white border-gray-600 focus:border-blue-400" : "bg-gray-100 text-gray-900 border-gray-300 focus:border-blue-500"}`}
-                          />
-                        </div>
-                      ) : (
-                        <div>
-                          <label
-                            className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                          >
-                            {t("connectionModal.fields.sshPrivateKey")}:
-                          </label>
-                          <div className="mt-2 space-y-2">
-                            <input
-                              ref={sshPrivateKeyInputRef}
-                              type="file"
-                              onChange={handleSshPrivateKeyFileChange}
-                              className="hidden"
-                            />
-                            <button
-                              type="button"
-                              onClick={handleSelectSshPrivateKey}
-                              className={`${toneButton("neutral", darkMode)} w-full justify-center`}
-                            >
-                              {t("connectionModal.fields.sshPrivateKeySelect")}
-                            </button>
-                            <div
-                              className={`text-xs ${
-                                darkMode ? "text-gray-400" : "text-gray-500"
-                              }`}
-                            >
-                              {sshPrivateKeyFileName
-                                ? `${t("connectionModal.fields.sshPrivateKeySelected")}: ${sshPrivateKeyFileName}`
-                                : formData.sshPrivateKey.trim()
-                                  ? t(
-                                      "connectionModal.fields.sshPrivateKeyLoaded"
-                                    )
-                                  : t(
-                                      "connectionModal.fields.sshPrivateKeyHint"
-                                    )}
-                            </div>
-                            {formData.sshPrivateKey.trim() && (
-                              <button
-                                type="button"
-                                onClick={handleClearSshPrivateKey}
-                                className={`text-xs font-semibold underline underline-offset-2 ${
-                                  darkMode
-                                    ? "text-gray-300 hover:text-gray-100"
-                                    : "text-gray-600 hover:text-gray-800"
-                                }`}
-                              >
-                                {t("connectionModal.fields.sshPrivateKeyClear")}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <div className="mt-3 space-y-3">
-                  <div>
-                    <label
-                      className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                    >
-                      {t("connectionModal.fields.timeout")}:
-                    </label>
-                    <input
-                      type="number"
-                      name="timeout"
-                      value={formData.timeout}
-                      min={1}
-                      max={3600}
-                      onChange={handleChange}
-                      className="w-full p-2 rounded-md border"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={handleTestConnection}
-                className={toneButton("neutral", darkMode, "sm")}
-                disabled={isTesting}
-              >
-                {isTesting
-                  ? t("connectionModal.testing")
-                  : t("connectionModal.test")}
-              </button>
-              <button
-                type="button"
-                onClick={closeConnectionModal}
-                className={toneButton("neutral", darkMode, "sm")}
-              >
-                {t("connectionModal.cancel")}
-              </button>
-              <button
-                type="submit"
-                className={toneButton("success", darkMode, "sm")}
-              >
-                {isEditingConnection
-                  ? t("connectionModal.save")
-                  : t("connectionModal.connect")}
-              </button>
-            </div>
-          </form>
+            <button
+              type="button"
+              onClick={closeConnectionModal}
+              className="btn btn-ghost"
+            >
+              {t("connectionModal.cancel")}
+            </button>
+            <button type="submit" className="btn btn-primary">
+              {t(
+                isEditingConnection
+                  ? "connectionModal.save"
+                  : "connectionModal.connect"
+              )}
+            </button>
+          </>
+        }
+      >
+        {textField("name", "name", {
+          placeholder: t("connectionModal.fields.namePlaceholder"),
+          required: true
+        })}
+        <div className="flex gap-2.5">
+          {textField(
+            "host",
+            "address",
+            {
+              placeholder: t("connectionModal.fields.hostPlaceholder"),
+              required: true
+            },
+            "flex-[3]"
+          )}
+          {textField("port", "port", portProps)}
         </div>
-      </div>
+        <div className="flex flex-wrap gap-5">
+          {(["auth", "ssh"] as const).map((option) => (
+            <label key={option} className="flex min-h-8 items-center gap-2">
+              <input
+                type="checkbox"
+                name={`${option}Enabled`}
+                checked={formData[`${option}Enabled`]}
+                onChange={handleChange}
+                className="h-4 w-4 accent-accent"
+              />
+              {t(`connectionModal.fields.${option}Toggle`)}
+            </label>
+          ))}
+        </div>
+
+        {formData.authEnabled ? (
+          <>
+            <div className="flex gap-2.5">
+              {textField("username", "username", {
+                placeholder: t("connectionModal.fields.usernamePlaceholder"),
+                required: true
+              })}
+              {textField("password", "password", {
+                type: "password",
+                placeholder: t("connectionModal.fields.passwordPlaceholder"),
+                required: true
+              })}
+            </div>
+            <p className="text-warn">
+              <Trans
+                i18nKey="connectionModal.authNote"
+                components={{ strong: <strong /> }}
+              />
+            </p>
+          </>
+        ) : null}
+
+        {formData.sshEnabled ? (
+          <>
+            <div className="flex gap-2.5">
+              {textField(
+                "sshHost",
+                "sshHost",
+                {
+                  placeholder: t("connectionModal.fields.sshHostPlaceholder"),
+                  required: true
+                },
+                "flex-[3]"
+              )}
+              {textField("sshPort", "sshPort", portProps)}
+            </div>
+            <div className="flex gap-2.5">
+              {textField("sshUsername", "sshUsername", {
+                placeholder: t("connectionModal.fields.sshUsernamePlaceholder"),
+                required: true
+              })}
+              <label className="field flex-1">
+                {t("connectionModal.fields.sshAuthMethod")}
+                <select
+                  name="sshAuthMethod"
+                  value={formData.sshAuthMethod}
+                  onChange={handleChange}
+                  className="input"
+                >
+                  <option value="password">
+                    {t("connectionModal.fields.sshAuthMethodPassword")}
+                  </option>
+                  <option value="privateKey">
+                    {t("connectionModal.fields.sshAuthMethodPrivateKey")}
+                  </option>
+                </select>
+              </label>
+            </div>
+            {formData.sshAuthMethod === "password" ? (
+              textField("sshPassword", "sshPassword", {
+                type: "password",
+                placeholder: t("connectionModal.fields.sshPasswordPlaceholder")
+              })
+            ) : (
+              <div className="flex items-center gap-3">
+                <input
+                  ref={sshPrivateKeyInputRef}
+                  type="file"
+                  onChange={(event) =>
+                    void handleSshPrivateKeyFileChange(event)
+                  }
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={handleSelectSshPrivateKey}
+                  className="btn"
+                >
+                  {t("connectionModal.fields.sshPrivateKeySelect")}
+                </button>
+                <span className="min-w-0 [overflow-wrap:anywhere] text-muted">
+                  {sshPrivateKeyFileName ||
+                    t(
+                      formData.sshPrivateKey.trim()
+                        ? "connectionModal.fields.sshPrivateKeyLoaded"
+                        : "connectionModal.fields.sshPrivateKeyHint"
+                    )}
+                </span>
+                {formData.sshPrivateKey.trim() ? (
+                  <button
+                    type="button"
+                    onClick={handleClearSshPrivateKey}
+                    className="link ml-auto"
+                  >
+                    {t("connectionModal.fields.sshPrivateKeyClear")}
+                  </button>
+                ) : null}
+              </div>
+            )}
+          </>
+        ) : null}
+
+        {textField(
+          "timeout",
+          "timeout",
+          { type: "number", min: 1, max: 3600 },
+          "w-56"
+        )}
+      </Modal>
       <StorageSecurityModal
         isOpen={storageSecurityModalOpen}
         onClose={handleCloseStorageSecurityModal}

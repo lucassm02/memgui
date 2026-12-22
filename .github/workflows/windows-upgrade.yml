@@ -1,0 +1,72 @@
+name: Windows upgrade from 1.x
+
+on:
+  pull_request:
+    paths:
+      - "src-tauri/windows/**"
+      - "src-tauri/tauri.conf.json"
+      - ".github/workflows/windows-upgrade.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: yarn install --frozen-lockfile
+      - run: yarn tauri build --bundles nsis
+      - name: Install 1.3.1, then this version over it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Assert($condition, $text) {
+            if (-not $condition) { throw "FAILED: $text" }
+            Write-Host "ok: $text"
+          }
+          $oldKey = "HKCU:\Software\e65ea6ef-0ed6-5a10-988e-72aea9d55520"
+          $data = "$env:APPDATA\MemGUI\database.db"
+
+          gh release download v1.3.1 --pattern "MemGUI-Setup-1.3.1.exe"
+          Start-Process .\MemGUI-Setup-1.3.1.exe "/S" -Wait
+          $oldDir = (Get-ItemProperty $oldKey).InstallLocation
+          Assert (Test-Path "$oldDir\MemGUI.exe") "1.3.1 is installed in $oldDir"
+
+          # The old app is open during the update, as it is for the users.
+          Start-Process "$oldDir\MemGUI.exe"
+          Start-Sleep 10
+          Assert (Get-Process MemGUI -ErrorAction SilentlyContinue) "1.3.1 is running"
+          New-Item -Force -ItemType Directory (Split-Path $data) | Out-Null
+          if (-not (Test-Path $data)) { Set-Content $data "user data" }
+          $hash = (Get-FileHash $data).Hash
+
+          # The arguments that the updater of 1.x uses.
+          $setup = Get-Item src-tauri\target\release\bundle\nsis\*-setup.exe
+          $process = Start-Process $setup "--updated /S" -PassThru
+          Assert ($process.WaitForExit(120000)) "the installer finished"
+          Assert ($process.ExitCode -eq 0) "the installer exit code is 0"
+
+          Assert (-not (Test-Path "$oldDir\MemGUI.exe")) "1.3.1 is gone"
+          Assert (-not (Test-Path $oldKey)) "1.3.1 left the registry"
+          Assert ((Get-FileHash $data).Hash -eq $hash) "the user data is intact"
+          $new = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MemGUI
+          $exe = Get-ChildItem $new.InstallLocation.Trim('"') -Filter *.exe | Where-Object Name -ne "uninstall.exe"
+          Assert $exe "the new version is in $($new.InstallLocation)"
+          $links = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter MemGUI.lnk
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($links[0].FullName).TargetPath
+          Assert ($target -eq $exe.FullName) "the Start menu opens the new version"
+
+          $app = Start-Process $exe.FullName -PassThru
+          Start-Sleep 10
+          Assert (-not $app.HasExited) "the new version opens"
+          Stop-Process $app

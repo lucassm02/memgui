@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -295,15 +296,18 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
     activeConnectionIdRef.current = currentConnection.id;
   }, [currentConnection.id]);
 
-  api.interceptors.response.use(
-    (response) => response,
-    (err) => {
-      if (err.response && err.response.status === 401) {
-        navigate("/");
+  useEffect(() => {
+    const interceptor = api.interceptors.response.use(
+      (response) => response,
+      (err) => {
+        if (err.response && err.response.status === 401) {
+          navigate("/");
+        }
+        return Promise.reject(err);
       }
-      return Promise.reject(err);
-    }
-  );
+    );
+    return () => api.interceptors.response.eject(interceptor);
+  }, [navigate]);
 
   const refreshKeyCount = useCallback(async () => {
     const connectionId = activeConnectionIdRef.current;
@@ -466,12 +470,50 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  /** Nothing of the previous server may stay on screen after switching. */
+  const activateConnection = (connection: Connection) => {
+    setConnectionId(connection.id);
+    activeConnectionIdRef.current = connection.id;
+    initialKeyLoadPendingRef.current = true;
+    initialKeyLoadConnectionRef.current = connection.id;
+    setKeys([]);
+    setTotalKeyCount(undefined);
+    setLastQueryMetrics(null);
+    setServerData(null);
+    setIsConnected(true);
+    setCurrentConnection(connection);
+  };
+
+  const showConnectionFailure = (error: unknown, saved?: Connection) => {
+    const detail = (error as { response?: { data?: { error?: unknown } } })
+      ?.response?.data?.error;
+    const message = [t("errors.connectionFailed"), detail]
+      .filter((part) => typeof part === "string" && part)
+      .join("\n\n");
+    if (!saved) {
+      showAlert(message, "error");
+      return;
+    }
+    showConfirm({
+      title: saved.name,
+      message,
+      confirmLabel: t("connectionModal.retry"),
+      extraAction: {
+        label: t("connectionList.edit"),
+        onClick: () => openConnectionModal(saved)
+      },
+      onConfirm: async () => {
+        if (await connectWithParams(saved, { saved })) navigate("/panel");
+      }
+    });
+  };
+
   const connectWithParams = async (
     params: Omit<Connection, "id">,
-    options?: { skipHostKeyPrompt?: boolean }
-  ) => {
+    options?: { skipHostKeyPrompt?: boolean; saved?: Connection }
+  ): Promise<boolean> => {
+    const resolvedParams = applyCachedSshHostKeyFingerprint(params);
     try {
-      const resolvedParams = applyCachedSshHostKeyFingerprint(params);
       if (!ensureSshEncryption(resolvedParams.ssh)) {
         return false;
       }
@@ -495,15 +537,9 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
 
       const response = await api.post("/connections", payload);
       const { connectionId } = response.data;
-      setConnectionId(connectionId);
-      activeConnectionIdRef.current = connectionId;
-      setIsConnected(true);
-      initialKeyLoadPendingRef.current = true;
-      initialKeyLoadConnectionRef.current = connectionId;
-
       const newConnection = { ...resolvedParams, id: connectionId };
       const storedConnection = sanitizeConnectionForStorage(newConnection);
-      setCurrentConnection(storedConnection);
+      activateConnection(storedConnection);
       setSavedConnections((prev) => {
         const filtered = prev.filter(
           (c) => getIdentity(c) !== getIdentity(storedConnection)
@@ -522,11 +558,14 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
           resolvedParams,
           hostKeyError,
           (nextParams) =>
-            connectWithParams(nextParams, { skipHostKeyPrompt: true })
+            connectWithParams(nextParams, {
+              ...options,
+              skipHostKeyPrompt: true
+            })
         );
       }
       dismissLoading();
-      showAlert(t("errors.connectionFailed"), "error");
+      showConnectionFailure(error, options?.saved);
       return false;
     }
   };
@@ -535,7 +574,7 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
     connectWithParams(params);
 
   const handleChoseConnection = async (params: Omit<Connection, "id">) => {
-    const { host, name, port, timeout, password, username, ssh } = params;
+    const { ssh } = params;
     try {
       const incomingIdentity = getIdentity(params);
       const isAlreadyActive =
@@ -565,39 +604,24 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
       showLoading();
 
       if (!connection || !connection.id) {
-        return await handleConnect({
-          host,
-          name,
-          port,
-          timeout,
-          password,
-          username,
-          ssh
+        return await connectWithParams(params, {
+          saved: { ...params, id: "" }
         });
       }
 
-      setConnectionId(connection.id);
-      activeConnectionIdRef.current = connection.id;
-      await api.get("/connections");
+      await api.get("/connections", {
+        headers: { "X-Connection-ID": connection.id }
+      });
 
-      setIsConnected(true);
-      setCurrentConnection(connection);
-      initialKeyLoadPendingRef.current = true;
-      initialKeyLoadConnectionRef.current = connection.id;
+      activateConnection(connection);
       return true;
     } catch (err) {
       dismissLoading();
       const status = (err as { response?: { status?: number } })?.response
         ?.status;
       if (status === 401 || status === 400 || status === 404) {
-        return await handleConnect({
-          host,
-          name,
-          port,
-          timeout,
-          password,
-          username,
-          ssh
+        return await connectWithParams(params, {
+          saved: { ...params, id: "" }
         });
       }
 
@@ -612,7 +636,6 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
   ): Promise<boolean> => {
     const resolvedParams = applyCachedSshHostKeyFingerprint(params);
     const { host, port, timeout, password, username, ssh } = resolvedParams;
-    let tempConnectionId = "";
     try {
       if (!ensureSshEncryption(ssh)) {
         return false;
@@ -633,10 +656,11 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
       }
 
       const response = await api.post("/connections", payload);
-      tempConnectionId = response.data?.connectionId ?? "";
-      if (tempConnectionId) {
-        setConnectionId(tempConnectionId);
-        await api.delete("/connections");
+      const testId = response.data?.connectionId;
+      if (testId) {
+        await api.delete("/connections", {
+          headers: { "X-Connection-ID": testId }
+        });
       }
       return true;
     } catch (error) {
@@ -650,10 +674,9 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
             testConnectionWithParams(nextParams, { skipHostKeyPrompt: true })
         );
       }
-      showAlert(t("errors.connectionFailed"), "error");
+      showConnectionFailure(error);
       return false;
     } finally {
-      clearConnectionId();
       dismissLoading();
     }
   };
@@ -678,6 +701,14 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const handleDisconnect = () => {
+    // Unlike the HTTP server, Rust does not close idle connections and SSH tunnels.
+    if (isTauri() && currentConnection.id) {
+      api
+        .delete("/connections", {
+          headers: { "X-Connection-ID": currentConnection.id }
+        })
+        .catch(() => undefined);
+    }
     clearConnectionId();
     activeConnectionIdRef.current = "";
     setIsConnected(false);
@@ -694,58 +725,51 @@ export const ConnectionsProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const saveKey = async (item: KeyData) => {
+    await api.post("/keys", {
+      key: item.key,
+      value: item.value,
+      expires: item.timeUntilExpiration
+    });
+    void refreshKeyCount();
+    return {
+      ...item,
+      size: new Blob([item.value]).size,
+      timeUntilExpiration: item.timeUntilExpiration ?? 0
+    };
+  };
+
   const handleCreateKey = async (newKey: KeyData) => {
     try {
-      const newList = [
-        ...keys,
-        {
-          ...newKey,
-          size: new Blob([newKey.value]).size,
-          timeUntilExpiration: newKey.timeUntilExpiration ?? 0
-        }
-      ].sort((a, b) => a.key.localeCompare(b.key));
-      setKeys(newList);
-      await api.post("/keys", {
-        key: newKey.key,
-        value: newKey.value,
-        expires: newKey.timeUntilExpiration
-      });
-      void refreshKeyCount();
-      dismissLoading();
+      showLoading();
+      const saved = await saveKey(newKey);
+      setKeys((prevKeys) =>
+        [...prevKeys.filter((item) => item.key !== saved.key), saved].sort(
+          (a, b) => a.key.localeCompare(b.key)
+        )
+      );
       return true;
     } catch (_error) {
-      dismissLoading();
       showAlert(t("errors.createKey"), "error");
       return false;
+    } finally {
+      dismissLoading();
     }
   };
 
   const handleEditKey = async (updatedKey: KeyData) => {
     try {
       showLoading();
+      const saved = await saveKey(updatedKey);
       setKeys((prevKeys) =>
-        prevKeys.map((k) =>
-          k.key === updatedKey.key
-            ? {
-                ...updatedKey,
-                size: new Blob([updatedKey.value]).size,
-                timeUntilExpiration: updatedKey.timeUntilExpiration ?? 0
-              }
-            : k
-        )
+        prevKeys.map((item) => (item.key === saved.key ? saved : item))
       );
-      await api.post("/keys", {
-        key: updatedKey.key,
-        value: updatedKey.value,
-        expires: updatedKey.timeUntilExpiration
-      });
-      void refreshKeyCount();
-      dismissLoading();
       return true;
     } catch (_error) {
-      dismissLoading();
       showAlert(t("errors.editKey"), "error");
       return false;
+    } finally {
+      dismissLoading();
     }
   };
 

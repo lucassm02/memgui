@@ -1,9 +1,6 @@
-import { PlusCircleIcon } from "@heroicons/react/24/solid";
 import { useTranslation } from "react-i18next";
 
-import { useDarkMode } from "../hooks/useDarkMode";
-import { toneButton } from "../utils/buttonTone";
-import { useModal } from "@/ui/hooks";
+import { useDarkMode, useModal } from "@/ui/hooks";
 
 const ConnectionHome = () => {
   const { darkMode } = useDarkMode();
@@ -11,49 +8,28 @@ const ConnectionHome = () => {
   const { t } = useTranslation();
 
   return (
-    <div
-      className={`min-h-screen flex flex-col justify-center items-center px-6 text-center ${darkMode ? "bg-gray-900 text-gray-100" : "bg-gray-100 text-gray-900"}`}
-    >
-      <div className="mb-6">
-        <img
-          src={darkMode ? `images/logo-white.svg` : `images/logo.svg`}
-          alt="MemGUI"
-          className={`w-32 h-32 ${darkMode ? "text-blue-400" : "text-blue-600"}`}
-        />
-      </div>
-
-      <h1 className="text-3xl font-bold mb-2">
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-7 text-center">
+      <img
+        src={darkMode ? "images/logo-white.svg" : "images/logo.svg"}
+        alt=""
+        className="h-20 w-20"
+      />
+      <h1 className="text-base font-semibold">
         {t("connectionHome.welcomeTitle")}
       </h1>
-      <p className="text-gray-400 max-w-md">
+      <p className="max-w-[440px] leading-5 text-muted">
         {t("connectionHome.welcomeDescription")}
       </p>
-
       <button
-        onClick={openConnectionModal}
-        className={`${toneButton("success", darkMode)} mt-6`}
+        type="button"
+        onClick={() => openConnectionModal()}
+        className="btn btn-primary"
       >
-        <PlusCircleIcon className="w-5 h-5" />
-        {t("connectionHome.createButton")}
+        + {t("connectionModal.title")}
       </button>
-
-      <div
-        className={`mt-6 p-4 rounded-lg border ${darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-300"} max-w-md`}
-      >
-        <h2 className="font-semibold text-lg">
-          {t("connectionHome.newHereTitle")}
-        </h2>
-        <p className="text-sm text-gray-400">
-          {t("connectionHome.newHereDescription")}{" "}
-          <button
-            onClick={openSetupGuideModal}
-            className={`text-blue-400 hover:cursor-pointer mt-2`}
-          >
-            {t("connectionHome.setupGuideLink")}
-          </button>
-          .
-        </p>
-      </div>
+      <button type="button" onClick={openSetupGuideModal} className="link">
+        {t("setupGuide.title")}
+      </button>
     </div>
   );
 };

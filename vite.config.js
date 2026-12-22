@@ -14,10 +14,13 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    historyApiFallback: true
+    historyApiFallback: true,
+    watch: { ignored: ["**/src-tauri/**"] }
   },
   build: {
     outDir: "dist/public",
+    // The CSP of the Tauri app blocks fonts embedded as data URLs.
+    assetsInlineLimit: 0,
     rollupOptions: {
       external: ["src/api", "src/server.ts"]
     }

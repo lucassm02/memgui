@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MemGUI: criar e editar chave</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0}
+a{color:#7fb2ff}a:hover{color:#a9ccff}
+input,textarea,button,select{font:inherit}
+button{cursor:pointer}
+label{display:flex;flex-direction:column;gap:4px;color:#9aa4b2;min-width:0}
+input,textarea,select{box-sizing:border-box;width:100%;padding:7px 10px;border-radius:6px;border:1px solid #2d3441;background:#0e1116;color:#e6e9ef}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: #090b0f; color: #e6e9ef; font-family: Inter, system-ui, sans-serif; font-size: 13px">
+<div style="width: 100%; max-width: 640px; background: #12161d; border: 1px solid #2d3441; border-radius: 10px">
+<div style="display: flex; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #252b36"><h1 style="margin: 0; font-size: 15px; font-weight: 600">Chave</h1><a href="Main.dc.html" style="text-decoration: none; color: #9aa4b2">Esc ✕</a></div>
+<div style="padding: 18px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; gap: 6px"><button onClick="{{ novo }}" style="padding: 5px 14px; border-radius: 6px; border: 1px solid #2d3441; color: #e6e9ef; background: {{ bgNovo }}">Nova chave</button><button onClick="{{ editar }}" style="padding: 5px 14px; border-radius: 6px; border: 1px solid #2d3441; color: #e6e9ef; background: {{ bgEdit }}">Editar chave</button></div>
+<label>Chave<input value="{{ key }}" style="font-family: 'JetBrains Mono', monospace"></label>
+<div style="display: flex; gap: 10px"><label style="flex: 1">Expiração (segundos)<input value="840"></label><label style="flex: 1">Formato<select><option>JSON</option><option>Texto</option></select></label></div>
+<label>Valor<textarea rows="10" style="font-family: 'JetBrains Mono', monospace; line-height: 20px" value="{{ value }}"></textarea></label>
+<div style="display: flex; justify-content: space-between; color: #56d364"><span>{{ status }}</span><button style="padding: 7px 14px; border-radius: 6px; border: 1px solid #2d3441; background: #161b23; color: #e6e9ef; padding: 3px 10px">Formatar</button></div></div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid #252b36"><a href="Main.dc.html" style="padding: 7px 14px; color: #c3cad5; text-decoration: none">Cancelar</a><button style="padding: 7px 14px; border-radius: 6px; border: 0; background: #2f6fd0; color: #ffffff; font-weight: 600">{{ cta }}</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const e = !!(this.state && this.state.edit);
+return { key: e ? 'user:1042' : '', value: e ? '{\n  "id": 1042,\n  "name": "Ana",\n  "role": "admin"\n}' : '', status: e ? '✓ JSON válido' : '', cta: e ? 'Salvar alterações' : 'Criar chave', bgNovo: e ? 'transparent' : '#1d2a42', bgEdit: e ? '#1d2a42' : 'transparent', novo: () => this.setState({ edit: false }), editar: () => this.setState({ edit: true }) };
+}
+}
+</script>
+</body>
+</html>

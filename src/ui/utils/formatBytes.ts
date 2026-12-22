@@ -1,3 +1,5 @@
+import i18n from "@/ui/i18n";
+
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes)) {
     return "-";
@@ -17,5 +19,9 @@ export function formatBytes(bytes: number): string {
   }
 
   const decimals = value < 10 ? 2 : value < 100 ? 1 : 0;
-  return `${value.toFixed(decimals)} ${units[unitIndex]}`;
+  const number = value.toLocaleString(i18n.language, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+  return `${number} ${units[unitIndex]}`;
 }

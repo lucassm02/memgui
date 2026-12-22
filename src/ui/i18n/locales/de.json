@@ -29,7 +29,9 @@
   "header": {
     "back": "Zurück",
     "stats": "Verwaltung",
-    "disconnect": "Trennen"
+    "disconnect": "Trennen",
+    "connected": "verbunden",
+    "theme": "Design wechseln"
   },
   "connectionHome": {
     "welcomeTitle": "Willkommen bei MemGUI",
@@ -42,7 +44,9 @@
   "connectionList": {
     "title": "Verbindungen",
     "empty": "Keine Verbindungen gefunden",
-    "edit": "Verbindung bearbeiten"
+    "edit": "Verbindung bearbeiten",
+    "deleteTitle": "Verbindung löschen?",
+    "deleteMessage": "„{{name}}“ aus den gespeicherten Verbindungen entfernen?"
   },
   "connectionModal": {
     "title": "Neue Verbindung",
@@ -96,7 +100,8 @@
     "sshHostKeyMismatchTitle": "SSH-Hostschlüssel geändert",
     "sshHostKeyMismatchMessage": "Der SSH-Hostschlüssel hat sich geändert. Erwartet: {{expected}}. Erhalten: {{fingerprint}}. Neue Schlüssel vertrauen?",
     "sshHostKeyConfirm": "Vertrauen",
-    "sshHostKeyCancel": "Abbrechen"
+    "sshHostKeyCancel": "Abbrechen",
+    "retry": "Erneut versuchen"
   },
   "setupGuide": {
     "title": "Einrichtungsleitfaden",
@@ -176,7 +181,18 @@
       "confirm": "Ja, alles löschen",
       "cancel": "Abbrechen"
     },
-    "flushSuccess": "Alle Schlüssel wurden erfolgreich gelöscht."
+    "flushSuccess": "Alle Schlüssel wurden erfolgreich gelöscht.",
+    "on": "an",
+    "off": "aus",
+    "noExpiration": "ohne Ablauf",
+    "noResults": "Die Abfrage lieferte keine Schlüssel.",
+    "clearQuery": "Abfrage löschen",
+    "edit": "Bearbeiten",
+    "copy": "Kopieren",
+    "deleteTitle": "Schlüssel löschen?",
+    "deleteMessage": "„{{key}}“ wird vom Server entfernt. Das kann nicht rückgängig gemacht werden.",
+    "binaryWarning": "Binärwert: Bearbeiten oder Kopieren als Text würde ihn beschädigen.",
+    "truncated": "Die Liste endet bei {{limit}} Schlüsseln: Einige können fehlen."
   },
   "savedQueries": {
     "saveButton": "Save query",
@@ -322,7 +338,8 @@
     "items": "Einträge",
     "batch": "Batch",
     "cancel": "Abbrechen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "dropFile": "Dump hier ablegen oder Datei auswählen"
   },
   "storageSecurity": {
     "title": "App-Sicherheit",
@@ -349,7 +366,9 @@
       "enabled": "Verschlüsselung aktiviert.",
       "disabled": "Verschlüsselung deaktiviert.",
       "unlocked": "Speicher entsperrt."
-    }
+    },
+    "localEncrypted": "Lokale Daten verschlüsselt",
+    "localPlain": "Lokale Daten unverschlüsselt"
   },
   "loadingModal": {
     "loading": "Laden..."
@@ -400,5 +419,19 @@
     "editKey": "Fehler beim Bearbeiten des Schlüssels.",
     "deleteKey": "Fehler beim Löschen des Schlüssels.",
     "flushKeys": "Fehler beim Löschen der Schlüssel."
+  },
+  "nav": {
+    "keys": "Schlüssel"
+  },
+  "palette": {
+    "placeholder": "Zu Verbindung, Schlüssel oder Aktion",
+    "searchKeys": "Schlüssel suchen, die „{{text}}“ enthalten",
+    "empty": "Nichts gefunden"
+  },
+  "keyModal": {
+    "format": "Formatieren",
+    "validJson": "Gültiges JSON",
+    "invalidJson": "Ungültiges JSON",
+    "sizeWarning": "Nahe oder über 1 MB, dem Standardlimit des Servers. Lehnt er den Wert ab, wird der aktuelle gelöscht."
   }
 }

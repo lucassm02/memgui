@@ -1,41 +1,7 @@
-import {
-  CheckCircleIcon,
-  ExclamationCircleIcon,
-  ExclamationTriangleIcon
-} from "@heroicons/react/24/outline";
 import { useTranslation } from "react-i18next";
 
-import { useDarkMode } from "../hooks/useDarkMode";
-import { useElectron } from "../hooks/useElectron";
 import { useModal } from "../hooks/useModal";
-import { toneButton } from "../utils/buttonTone";
-
-const typeConfig = {
-  success: {
-    icon: CheckCircleIcon,
-    color: "text-green-500",
-    bg: "bg-green-50/80",
-    border: "border-green-200"
-  },
-  error: {
-    icon: ExclamationCircleIcon,
-    color: "text-red-500",
-    bg: "bg-red-50/80",
-    border: "border-red-200"
-  },
-  warning: {
-    icon: ExclamationTriangleIcon,
-    color: "text-yellow-500",
-    bg: "bg-yellow-50/80",
-    border: "border-yellow-200"
-  }
-} as const;
-
-const confirmButtonVariants = {
-  success: "success",
-  error: "danger",
-  warning: "warning"
-} as const;
+import Modal from "./Modal";
 
 const AlertModal = () => {
   const {
@@ -48,99 +14,74 @@ const AlertModal = () => {
     alertModalCancelLabel,
     alertModalOnConfirm,
     alertModalOnCancel,
+    alertModalExtraAction,
     alertModalTitle
   } = useModal();
-  const { darkMode } = useDarkMode();
-  const { enabled: electronEnabled } = useElectron();
   const { t } = useTranslation();
 
   if (!alertModalIsOpen) return null;
 
-  const config = typeConfig[alertModalType] ?? typeConfig.error;
-  const Icon = config.icon;
-  const confirmVariant =
-    confirmButtonVariants[alertModalType] ?? confirmButtonVariants.error;
+  const isConfirm = alertModalMode === "confirm";
   const title =
-    alertModalTitle && alertModalTitle.trim().length > 0
-      ? alertModalTitle
-      : t(`alertModal.titles.${alertModalType}`);
+    alertModalTitle?.trim() || t(`alertModal.titles.${alertModalType}`);
 
-  const handleConfirm = async () => {
-    const onConfirm = alertModalOnConfirm;
+  const finish = async (action?: (() => void | Promise<void>) | null) => {
     dismissAlert();
-
-    if (!onConfirm) return;
-
     try {
-      await onConfirm();
+      await action?.();
     } catch (error) {
       console.error("Confirm modal action failed", error);
     }
   };
-
-  const handleCancel = async () => {
-    const onCancel = alertModalOnCancel;
-    dismissAlert();
-
-    if (!onCancel) return;
-
-    try {
-      await onCancel();
-    } catch (error) {
-      console.error("Confirm modal cancel action failed", error);
-    }
-  };
+  const cancel = () => void finish(alertModalOnCancel);
 
   return (
-    <div
-      className={`fixed ${
-        electronEnabled ? "top-10 left-0 right-0 bottom-0" : "inset-0"
-      } flex items-center justify-center bg-black/40 backdrop-blur-lg z-[60]`}
-    >
-      <div
-        className={`p-6 rounded-lg shadow-xl w-96 border animate-fadeIn transition-all
-        ${darkMode ? "bg-gray-800 text-white border-gray-700" : `${config.bg} text-gray-900 ${config.border}`}`}
-      >
-        <div className="flex items-center gap-3">
-          <Icon className={`w-8 h-8 ${config.color}`} />
-          <h2 className="text-lg font-semibold">{title}</h2>
-        </div>
-
-        <p
-          className={`mt-3 text-sm whitespace-pre-wrap break-words ${
-            darkMode ? "text-gray-200" : "text-gray-800"
-          }`}
-        >
-          {alertModalMessage}
-        </p>
-
-        {alertModalMode === "confirm" ? (
-          <div className="mt-5 flex justify-end gap-3">
-            <button
-              onClick={handleCancel}
-              className={toneButton("neutral", darkMode, "sm")}
-            >
+    <Modal
+      key={`${title}${alertModalMessage}`}
+      title={title}
+      onClose={cancel}
+      width="max-w-md"
+      layer="z-[60]"
+      footer={
+        isConfirm ? (
+          <>
+            {alertModalExtraAction ? (
+              <button
+                type="button"
+                onClick={() => void finish(alertModalExtraAction.onClick)}
+                className="btn mr-auto"
+              >
+                {alertModalExtraAction.label}
+              </button>
+            ) : null}
+            <button type="button" onClick={cancel} className="btn btn-ghost">
               {alertModalCancelLabel || t("alertModal.cancel")}
             </button>
             <button
-              onClick={handleConfirm}
-              className={toneButton(confirmVariant, darkMode, "sm")}
+              type="button"
+              data-autofocus={alertModalType === "error" ? undefined : ""}
+              onClick={() => void finish(alertModalOnConfirm)}
+              className={`btn ${alertModalType === "error" ? "btn-danger-solid" : "btn-primary"}`}
             >
               {alertModalConfirmLabel || t("alertModal.confirm")}
             </button>
-          </div>
+          </>
         ) : (
-          <div className="mt-5 flex justify-end">
-            <button
-              onClick={dismissAlert}
-              className={toneButton("primary", darkMode, "sm")}
-            >
-              {t("alertModal.close")}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+          <button
+            type="button"
+            data-autofocus
+            onClick={cancel}
+            className="btn btn-primary"
+          >
+            {t("alertModal.close")}
+          </button>
+        )
+      }
+    >
+      <p className="leading-5 [overflow-wrap:anywhere] whitespace-pre-wrap text-soft">
+        {alertModalMessage}
+      </p>
+    </Modal>
   );
 };
 

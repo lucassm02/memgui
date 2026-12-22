@@ -10,6 +10,8 @@ type Key = {
 
 export type AlertType = "error" | "success" | "warning";
 
+export type AlertAction = { label: string; onClick: () => void };
+
 export interface ModalContextType {
   openEditModal: (itemToEdit: Key) => void;
   closeEditModal: () => void;
@@ -21,11 +23,10 @@ export interface ModalContextType {
     title?: string;
     confirmLabel?: string;
     cancelLabel?: string;
+    extraAction?: AlertAction;
   }) => void;
   openCreateModal: () => void;
   closeCreateModal: () => void;
-  openViewDataModal: (dataToShow: Key) => void;
-  closeViewDataModal: () => void;
   openConnectionModal: (connectionToEdit?: Connection | null) => void;
   openSetupGuideModal: () => void;
   openQueryGuideModal: () => void;
@@ -49,10 +50,9 @@ export interface ModalContextType {
   alertModalCancelLabel: string | null;
   alertModalOnConfirm: (() => void | Promise<void>) | null;
   alertModalOnCancel: (() => void | Promise<void>) | null;
+  alertModalExtraAction: AlertAction | null;
   alertModalTitle: string | null;
   loadingModalIsOpen: boolean;
-  viewDataModalIsOpen: boolean;
-  itemToView: Key;
   itemToEdit: Key;
   isEditingConnection: boolean;
   connectionToEdit: Connection | null;

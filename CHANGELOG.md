@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](https://semver.org/) and uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
+## [2.0.0] - 2026-12-22
+
+### Added
+
+- **Username and password (SASL)** now work for listing, reading and writing keys.
+- **New interface** with a sidebar, a details panel and light and dark themes.
+- **Quick search** with Ctrl K for connections, keys and actions.
+- **New logo**, in white for the dark theme and light blue for the light one.
+- **Warnings** for values close to the 1 MB limit and for lists cut at 500 thousand keys.
+
+### Changed
+
+- **Rewritten in Tauri and Rust**, with a much smaller installer. MemGUI 1.3 updates itself to this version and saved connections are kept.
+- **Default search limit** raised from 10 to 50 keys.
+- **Binary values** can no longer be edited, because saving them corrupted the data.
+
+### Fixed
+
+- **Failed connection switch** no longer drops the current connection.
+- **TTL above 30 days** no longer makes the key expire at once.
+- **SSH host confirmation** when connecting.
+
 ## [1.3.1] - 2026-01-27
 
 ### Added

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MemGUI: chaves</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0}
+a{color:#7fb2ff}a:hover{color:#a9ccff}
+.t{border-collapse:separate;border-spacing:0}
+.t th,.t td{border-bottom:1px solid #222835}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #0e1116; color: #e6e9ef; font-family: Inter, system-ui, sans-serif; font-size: 13px">
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 12px; height: 44px; border-bottom: 1px solid #252b36; background: #12161d">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <strong style="font-weight: 600">MemGUI</strong>
+      <span style="color: #9aa4b2">Local</span>
+      <span style="font-family: 'JetBrains Mono', monospace; color: #9aa4b2">127.0.0.1:11211</span>
+      <span style="color: #56d364">● conectado</span>
+    </div>
+    <button style="display: flex; align-items: center; gap: 32px; min-width: 300px; justify-content: space-between; height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #2d3441; background: #0e1116; color: #9aa4b2"><span>Ir para conexão, chave ou ação</span><span style="font-family: 'JetBrains Mono', monospace">Ctrl K</span></button>
+    <div style="display: flex; gap: 14px; color: #9aa4b2"><span>PT-BR</span><span aria-hidden="true">—</span><span aria-hidden="true">□</span><span aria-hidden="true">✕</span></div>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+    <nav style="width: 208px; flex-grow: 0; box-sizing: border-box; border-right: 1px solid #252b36; background: #12161d; padding: 12px 8px; display: flex; flex-direction: column; gap: 4px">
+      <a href="Main.dc.html" style="padding: 7px 10px; border-radius: 6px; background: #1d2a42; color: #e6e9ef; text-decoration: none">Chaves</a>
+      <a href="Painel.dc.html" style="padding: 7px 10px; border-radius: 6px; color: #c3cad5; text-decoration: none">Gerenciamento</a>
+      <div style="padding: 18px 10px 6px; color: #9aa4b2; font-size: 11px; font-weight: 600">CONEXÕES</div>
+      <div style="padding: 7px 10px; border-radius: 6px; border: 1px solid #2d3441">● Local</div>
+      <div style="padding: 7px 10px; color: #c3cad5">○ Homologação</div>
+      <div style="padding: 7px 10px; color: #c3cad5">○ Produção · SSH</div>
+      <a href="Conexao.dc.html" style="padding: 7px 10px; text-decoration: none">+ Nova conexão</a>
+      <div style="margin-top: auto; padding: 10px; color: #9aa4b2">Dados locais criptografados</div>
+    </nav>
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <div style="padding: 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #252b36">
+        <div style="display: flex; gap: 8px">
+          <div style="flex: 1; min-width: 0; padding: 8px 12px; border-radius: 6px; border: 1px solid #3a4a6b; background: #12161d; font-family: 'JetBrains Mono', monospace; line-height: 18px"><span style="color: #d2a8ff">key</span> <span style="color: #d2a8ff">contains</span> <span style="color: #7ee787">'user'</span> <span style="color: #d2a8ff">order by</span> ttl <span style="color: #d2a8ff">limit</span> <span style="color: #ffa657">50</span></div>
+          <button style="padding: 0 14px; border-radius: 6px; border: 0; background: #2f6fd0; color: #ffffff; font-weight: 600">Buscar  Ctrl ↵</button>
+          <a href="Chave.dc.html" style="display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #2d3441; background: #161b23; color: #e6e9ef; text-decoration: none">+ Criar</a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #9aa4b2; font-size: 12px">
+          <span>Salvas:</span>
+          <button style="padding: 2px 8px; border-radius: 4px; border: 1px solid #2d3441; background: transparent; color: #c3cad5">★ sessões ativas</button>
+          <button style="padding: 2px 8px; border-radius: 4px; border: 1px solid #2d3441; background: transparent; color: #c3cad5">JSON grandes</button>
+          <span style="margin-left: 8px">Histórico ▾</span>
+          <span style="margin-left: auto">Sintaxe ?</span>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto">
+        <table class="t" style="width: 100%; min-width: 520px; text-align: left">
+          <thead>
+            <tr style="color: #9aa4b2; font-size: 11px">
+              <th scope="col" style="width: 36%; padding: 8px 12px; font-weight: 600">CHAVE</th>
+              <th scope="col" style="width: 36%; padding: 8px 12px; font-weight: 600">VALOR</th>
+              <th scope="col" style="width: 16%; padding: 8px 12px; font-weight: 600">TTL</th>
+              <th scope="col" style="width: 12%; padding: 8px 12px; font-weight: 600; text-align: right">TAMANHO</th>
+            </tr>
+          </thead>
+          <tbody style="font-family: 'JetBrains Mono', monospace; font-size: 12px">
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+              <tr style="background: {{ r.bg }}">
+                <td style="padding: 0 12px"><button onClick="{{ r.pick }}" style="width: 100%; padding: 8px 0; border: 0; background: transparent; color: #e6e9ef; text-align: left; font-family: inherit">{{ r.key }}</button></td>
+                <td style="padding: 8px 12px; color: #9aa4b2; max-width: 240px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{ r.preview }}</td>
+                <td style="padding: 8px 12px; color: #c3cad5">{{ r.ttl }}</td>
+                <td style="padding: 8px 12px; color: #c3cad5; text-align: right">{{ r.size }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 20px; padding: 7px 12px; border-top: 1px solid #252b36; background: #12161d; color: #9aa4b2; font-size: 12px">
+        <span>6 resultados · 12 ms</span><span>5.468 chaves armazenadas</span><span style="margin-left: auto">↻ Auto atualizar: desligado</span>
+      </div>
+    </main>
+
+    <aside style="flex: 1 1 360px; max-width: 100%; box-sizing: border-box; border-left: 1px solid #252b36; background: #12161d; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 500; overflow-wrap: anywhere">{{ sel.key }}</div>
+      <div style="display: flex; gap: 16px; color: #9aa4b2; font-size: 12px"><span>{{ sel.type }}</span><span>{{ sel.size }}</span><span>TTL {{ sel.ttl }}</span></div>
+      <pre style="margin: 0; flex: 1; min-height: 240px; padding: 12px; border-radius: 6px; border: 1px solid #252b36; background: #0e1116; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere">{{ sel.value }}</pre>
+      <div style="display: flex; gap: 8px">
+        <a href="Chave.dc.html" style="padding: 7px 14px; border-radius: 6px; background: #2f6fd0; color: #ffffff; font-weight: 600; text-decoration: none">Editar</a>
+        <button style="padding: 7px 14px; border-radius: 6px; border: 1px solid #2d3441; background: #161b23; color: #e6e9ef">Copiar</button>
+        <button style="margin-left: auto; padding: 7px 14px; border-radius: 6px; border: 1px solid #5c2b2e; background: transparent; color: #ff8f87">Excluir</button>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const data = [
+['user:1042', 'JSON', '58 B', '14 min', '{\n  "id": 1042,\n  "name": "Ana",\n  "role": "admin"\n}'],
+['user:1043', 'JSON', '56 B', '12 min', '{\n  "id": 1043,\n  "name": "Bruno",\n  "role": "dev"\n}'],
+['users', 'JSON', '19 B', 'sem expirar', '[\n  { "name": "Lucas" }\n]'],
+['user:1042:prefs', 'JSON', '33 B', '2 h', '{\n  "theme": "dark",\n  "lang": "pt-BR"\n}'],
+['session:user:8f2a', 'Texto', '12 B', '4 min', 'tok_exemplo1'],
+['cache:user-count', 'Texto', '4 B', '30 s', '5468']
+];
+const i = this.state && this.state.i !== undefined ? this.state.i : 0;
+const rows = data.map((d, n) => ({ key: d[0], preview: d[4].replace(/\s+/g, ' '), ttl: d[3], size: d[2], bg: n === i ? '#1d2a42' : 'transparent', pick: () => this.setState({ i: n }) }));
+const s = data[i];
+return { rows: rows, sel: { key: s[0], type: s[1], size: s[2], ttl: s[3], value: s[4] } };
+}
+}
+</script>
+</body>
+</html>

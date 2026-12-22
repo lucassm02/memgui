@@ -29,7 +29,9 @@
   "header": {
     "back": "Voltar",
     "stats": "Gerenciamento",
-    "disconnect": "Desconectar"
+    "disconnect": "Desconectar",
+    "connected": "conectado",
+    "theme": "Alternar tema"
   },
   "connectionHome": {
     "welcomeTitle": "Bem-vindo ao MemGUI",
@@ -42,7 +44,9 @@
   "connectionList": {
     "title": "Conexões",
     "empty": "Nenhuma conexão encontrada",
-    "edit": "Editar conexão"
+    "edit": "Editar conexão",
+    "deleteTitle": "Excluir conexão?",
+    "deleteMessage": "Remover \"{{name}}\" das conexões salvas?"
   },
   "connectionModal": {
     "title": "Nova Conexão",
@@ -96,7 +100,8 @@
     "sshHostKeyMismatchTitle": "Chave do host SSH alterada",
     "sshHostKeyMismatchMessage": "A chave do host SSH mudou. Esperada: {{expected}}. Recebida: {{fingerprint}}. Deseja confiar na nova chave?",
     "sshHostKeyConfirm": "Confiar",
-    "sshHostKeyCancel": "Cancelar"
+    "sshHostKeyCancel": "Cancelar",
+    "retry": "Tentar de novo"
   },
   "setupGuide": {
     "title": "Guia de Configuração",
@@ -160,7 +165,7 @@
     "searchButton": "Buscar",
     "searchResults": "{{count}} resultados",
     "searchDuration": "{{duration}} ms",
-    "searchSyntaxError": "Syntax error: {{error}}",
+    "searchSyntaxError": "Erro de sintaxe: {{error}}",
     "columns": {
       "key": "Chave",
       "value": "Valor",
@@ -176,7 +181,18 @@
       "confirm": "Sim, limpar tudo",
       "cancel": "Cancelar"
     },
-    "flushSuccess": "Todas as chaves foram removidas com sucesso."
+    "flushSuccess": "Todas as chaves foram removidas com sucesso.",
+    "on": "ligado",
+    "off": "desligado",
+    "noExpiration": "sem expirar",
+    "noResults": "A query não retornou chaves.",
+    "clearQuery": "Limpar query",
+    "edit": "Editar",
+    "copy": "Copiar",
+    "deleteTitle": "Excluir chave?",
+    "deleteMessage": "\"{{key}}\" será removida do servidor. Não há como desfazer.",
+    "binaryWarning": "Valor binário: editar ou copiar como texto o corromperia.",
+    "truncated": "A listagem para em {{limit}} chaves: podem faltar algumas."
   },
   "savedQueries": {
     "saveButton": "Salvar query",
@@ -322,7 +338,8 @@
     "items": "Itens",
     "batch": "Lote",
     "cancel": "Cancelar",
-    "close": "Fechar"
+    "close": "Fechar",
+    "dropFile": "Arraste o dump aqui ou selecione um arquivo"
   },
   "storageSecurity": {
     "title": "Segurança do app",
@@ -349,7 +366,9 @@
       "enabled": "Criptografia ativada.",
       "disabled": "Criptografia desativada.",
       "unlocked": "Storage desbloqueado."
-    }
+    },
+    "localEncrypted": "Dados locais criptografados",
+    "localPlain": "Dados locais sem criptografia"
   },
   "loadingModal": {
     "loading": "Carregando..."
@@ -400,5 +419,19 @@
     "editKey": "Erro ao editar chave.",
     "deleteKey": "Erro ao excluir chave.",
     "flushKeys": "Erro ao limpar chaves."
+  },
+  "nav": {
+    "keys": "Chaves"
+  },
+  "palette": {
+    "placeholder": "Ir para conexão, chave ou ação",
+    "searchKeys": "Buscar chaves que contêm \"{{text}}\"",
+    "empty": "Nada encontrado"
+  },
+  "keyModal": {
+    "format": "Formatar",
+    "validJson": "JSON válido",
+    "invalidJson": "JSON inválido",
+    "sizeWarning": "Perto ou acima de 1 MB, o limite padrão do servidor. Se ele recusar o valor, o atual é apagado."
   }
 }
