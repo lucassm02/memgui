@@ -5,7 +5,7 @@ type Listener = () => void;
 
 /**
  * Offers the part of Electron's `ipcRenderer` the UI uses for window controls.
- * The auto-update channels are accepted but never fire: Tauri has its own updater.
+ * The auto-update channels are accepted but never fire: see `UpdateNotice`.
  */
 export const createElectronShim = (): Electron => {
   const listeners = new Map<string, Set<Listener>>();

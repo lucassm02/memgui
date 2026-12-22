@@ -1,3 +1,4 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown, { Components } from "react-markdown";
 import rehypeRaw from "rehype-raw";
@@ -9,7 +10,7 @@ import { useElectron } from "../hooks/useElectron";
 type UpdatePayload = {
   version?: string;
   releaseName?: string;
-  releaseDate?: string;
+  releaseDate?: string | number;
   releaseNotes?: string;
   message?: string;
 };
@@ -28,8 +29,32 @@ const UpdateNotice = () => {
   const [showErrorDetails, setShowErrorDetails] = useState(false);
   const [showReleaseNotes, setShowReleaseNotes] = useState(false);
 
+  const showError = (error: unknown) =>
+    setUpdateState({
+      status: "error",
+      payload: {
+        message: (error as { message?: string })?.message ?? String(error)
+      }
+    });
+
   useEffect(() => {
-    if (!enabled) return;
+    if (!isTauri()) return;
+
+    const update = async () => {
+      // Being offline is not worth a warning at every start.
+      const payload = await invoke<UpdatePayload | null>("update_check").catch(
+        console.warn
+      );
+      if (!payload) return;
+      setUpdateState({ status: "available", payload });
+      await invoke("update_download");
+      setUpdateState({ status: "downloaded", payload });
+    };
+    update().catch(showError);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || isTauri()) return;
 
     const electron = getInstance();
     if (!electron) return;
@@ -204,6 +229,14 @@ const UpdateNotice = () => {
   };
 
   const handleInstall = () => {
+    if (isTauri()) {
+      setIsInstalling(true);
+      invoke("update_install").catch((error) => {
+        setIsInstalling(false);
+        showError(error);
+      });
+      return;
+    }
     const electron = getInstance();
     if (!electron) return;
     setIsInstalling(true);

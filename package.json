@@ -2,7 +2,7 @@
   "name": "memgui",
   "description": "GUI for managing Memcached",
   "private": false,
-  "version": "1.3.1",
+  "version": "2.0.0-rc.1",
   "author": {
     "name": "Santos Código",
     "email": "lucassm02@gmail.com"
@@ -14,6 +14,7 @@
     "lint": "eslint ./src",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "clean": "rimraf dist && rimraf release",
     "dev": "concurrently \"yarn dev:server\" \"wait-on http://localhost:5173 && yarn electron\"",
     "dev:server": "yarn tsx src/server.ts  --start --dev --port 5173",

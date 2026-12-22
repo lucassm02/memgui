@@ -9,6 +9,7 @@ pub mod memcached;
 mod query;
 mod ssh;
 pub mod storage;
+mod updater;
 
 /// The same folder the Electron version uses, so saved connections are kept.
 fn data_dir(app: &tauri::App) -> tauri::Result<PathBuf> {
@@ -21,7 +22,9 @@ fn data_dir(app: &tauri::App) -> tauri::Result<PathBuf> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(connections::Connections::default())
+        .manage(updater::Pending::default())
         .setup(|app| {
             app.manage(storage::Storage::new(data_dir(app)?));
             Ok(())
@@ -47,6 +50,9 @@ pub fn run() {
             commands::storage_get,
             commands::storage_put,
             commands::storage_delete,
+            updater::update_check,
+            updater::update_download,
+            updater::update_install,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start MemGUI");

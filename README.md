@@ -40,7 +40,7 @@ MemGUI is a desktop GUI client for Memcached. Manage keys, monitor stats, run bu
 ## Quick Start
 
 1. Download the latest build from <https://github.com/lucassm02/memgui/releases>
-2. Choose portable (unpacked) or installer
+2. Choose the installer (Windows), the AppImage or the deb (Linux)
 3. Launch MemGUI and add your Memcached connection
 4. Manage keys, search, and monitor stats in the GUI
 

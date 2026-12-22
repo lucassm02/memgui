@@ -1,6 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "MemGUI",
+  "version": "../package.json",
   "identifier": "com.memgui.desktop",
   "build": {
     "beforeDevCommand": "yarn dev:ui",
@@ -29,7 +30,23 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
-    "icon": ["../asset/icons/icon.png", "../asset/icons/icon.ico"]
+    "targets": ["nsis", "deb", "appimage"],
+    "icon": ["../asset/icons/icon.png", "../asset/icons/icon.ico"],
+    "publisher": "Santos Código",
+    "homepage": "https://github.com/lucassm02/memgui",
+    "category": "DeveloperTool",
+    "shortDescription": "GUI for managing Memcached",
+    "linux": {
+      "deb": { "conflicts": ["memgui"], "replaces": ["memgui"] }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/lucassm02/memgui/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdBMzYxRDZDMjM3MDQwODMKUldTRFFIQWpiQjAyZW56SlZRbnUzRDBWcGxQK09Tc00rb3drSWNKR3AwNkpBb2NNMnNZeU5CSlQK",
+      "requireSignedVersion": true
+    }
   }
 }
