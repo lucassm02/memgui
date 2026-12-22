@@ -128,10 +128,20 @@ medidas, mas não renderizam sozinhos no navegador. Os dados são de exemplo. As
 - Falha ao procurar atualização não aparece na tela (seria um aviso a cada início sem internet).
 - Pacotes de macOS não são gerados (o Electron também não gerava) e o Windows não é assinado.
 
-### Migração de quem usa o Electron (decidir antes de publicar a 2.0.0 final)
-- O Electron 1.3.1 procura `latest.yml` e `latest-linux.yml` no último release estável. Sem esses
-  arquivos, a 2.0.0 final faz ele mostrar "Atualização falhou" a cada início, sem atualizar.
-- Caminho a testar: publicar os dois arquivos apontando para os pacotes do Tauri. No Windows, o
-  instalador novo não remove o app antigo (outra pasta e outro identificador).
-- Linux: o deb novo (`mem-gui`) remove o antigo (`memgui`) ao instalar; testado com o 1.3.1.
+### Migração de quem usa o Electron
+- O Electron 1.3.1 procura `latest.yml` e `latest-linux.yml` no último release estável. O workflow
+  de release gera os dois (`.github/electron-update-files.sh`), apontando para os pacotes do Tauri.
+  Todo release estável precisa deles enquanto houver gente na 1.x.
+- Windows: o instalador remove o app antigo antes de instalar
+  (`src-tauri/windows/installer-hooks.nsh`) e preserva `%APPDATA%\MemGUI`. O workflow
+  `windows-upgrade.yml` testa isso com o instalador real da 1.3.1.
+- AppImage: ao fechar, a 1.x roda o pacote novo com `APPIMAGE_EXIT_AFTER_INSTALL` e espera; o
+  `main.rs` sai na hora nesse caso.
+- Deb: o pacote novo (`mem-gui`) remove o antigo (`memgui`) ao instalar; testado com o 1.3.1.
 - As conexões salvas são as mesmas nos dois apps.
+
+## Logo e site
+- O logo é um desenho só: `logo.svg` (azul-claro, tema claro), `logo-white.svg` (tema escuro) e
+  `icon.svg` (ícone do app). Os PNG e ICO saem deles.
+- O site (`website/`) usa `asset/` e `docs/screenshots/`, copiados na publicação, que acontece a
+  cada push na `main`. Os links de download têm a versão escrita: trocar a cada release.
